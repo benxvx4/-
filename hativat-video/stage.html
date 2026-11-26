@@ -80,8 +80,8 @@ const icon = (k, size, col, sw = 4.5) => `<svg viewBox="0 0 64 64" width="${size
 const TH = {
   intro: { c1: '#141416', c2: '#0a0a0b', acc: '#d4ff3f' },
   g7: { c1: '#3b2a8f', c2: '#241a5c', acc: '#fde68a', name: 'שכבה ז׳', tag: 'מחזקים את תחושת השייכות', short: 'ז׳' },
-  g8: { c1: '#0b3a5c', c2: '#06223a', acc: '#67e8f9', name: 'שכבה ח׳', tag: 'תמונת עתיד', short: 'ח׳' },
-  g9: { c1: '#8a3b12', c2: '#5c260b', acc: '#fdba74', name: 'שכבה ט׳', tag: 'למידה חוץ כיתתית', short: 'ט׳' },
+  g8: { c1: '#0b3a5c', c2: '#06223a', acc: '#67e8f9', name: 'שכבה ח׳', tag: 'תמונת עתיד · המחר מתחיל היום', short: 'ח׳' },
+  g9: { c1: '#8a3b12', c2: '#5c260b', acc: '#fdba74', name: 'שכבה ט׳', tag: 'יוצאים מהמסגרת, מהפנים אל החוץ', short: 'ט׳' },
 };
 const CLUBS = [
   ['cooking', 'בישול', '#3f5f1c', '#fef08a', 'מבשלים, טועמים ונהנים ביחד'],
@@ -101,20 +101,16 @@ const TRACKS = [['720', 'g8', '#d4ff3f'], ['גשרים', 'bridge', '#67e8f9'], [
 const BEAT = 60 / 122;
 const items = []; let T = 0; const sfx = [];
 const add = (o, beats) => { o.start = T; o.dur = beats * BEAT; items.push(o); T += o.dur; return o; };
-const APPLE = [['איך', 0, 1.5], ['נראית', 1.5, 1.5], ['הדרך', 3, 2], ['שלכם', 5, 2], ['בחטיבת', 7, 2.5], ['הנעורים?', 9.5, 5.5]];
+const APPLE = [['איך', 0, 1.5], ['נראית', 1.5, 1.5], ['הדרך', 3, 2], ['שלנו', 5, 2], ['בחטיבת', 7, 2.5], ['הנעורים?', 9.5, 5.5]];
 add({ type: 'apple', th: 'intro' }, 16);
 add({ type: 'hello', th: 'intro' }, 12);
 add({ type: 'schedule', th: 'intro' }, 9);
-add({ type: 'title', th: 'g7', gi: 0 }, 6);
-add({ type: 'statement', th: 'g7', gi: 0, lines: [['מחזקים את'], ['תחושת השייכות.', 1]] }, 8);
-add({ type: 'clubgrid', th: 'g7', gi: 0 }, 11);
-CLUBS.forEach((c, i) => add({ type: 'club', th: 'g7', gi: 0, c, ci: i }, 5));
-add({ type: 'title', th: 'g8', gi: 1 }, 6);
-add({ type: 'statement', th: 'g8', gi: 1, lines: [['המחר'], ['מתחיל היום.', 1]] }, 7);
+add({ type: 'title', th: 'g7', gi: 0 }, 7);
+add({ type: 'clubgrid', th: 'g7', gi: 0 }, 14);
+add({ type: 'title', th: 'g8', gi: 1 }, 7);
 add({ type: 'cyber', th: 'g8', gi: 1 }, 11);
 add({ type: 'finance', th: 'g8', gi: 1 }, 12);
-add({ type: 'title', th: 'g9', gi: 2 }, 6);
-add({ type: 'statement', th: 'g9', gi: 2, lines: [['יוצאים מהמסגרת,'], ['מהפנים'], ['אל החוץ.', 1]] }, 9);
+add({ type: 'title', th: 'g9', gi: 2 }, 7);
 add({ type: 'venn', th: 'g9', gi: 2 }, 11);
 add({ type: 'museum', th: 'g9', gi: 2 }, 13);
 add({ type: 'outro', th: 'intro' }, 22);
@@ -178,8 +174,7 @@ function sHello(u, d) {
   let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out};transform:scale(${1 + out * .2})">` + rings(960, 470, 260, 500, u, T.acc, .3, 3);
   h += `<div class="abs big" style="left:0;width:1920px;top:250px;text-align:center;font-size:56px;color:${T.acc}">${bounceWords('כאן כל תלמיד מוצא את הדרך שלו', u, .2, .12, () => T.acc)}</div>`;
   h += `<div class="abs big" style="left:0;width:1920px;top:360px;text-align:center;font-size:210px;line-height:1">${bounceText('חטיבת הנעורים', u, 1.1, .06)}</div>`;
-  h += `<div class="abs" style="left:0;width:1920px;top:680px;display:flex;justify-content:center;gap:22px;direction:rtl">${['g7', 'g8', 'g9'].map((g, i) => { const k = spring((u - 2.2 - i * .15) / .8), TT = TH[g];
-    return `<div style="padding:14px 28px 18px;border-radius:999px;background:${TT.c1};border:2px solid ${TT.acc};font-size:32px;font-weight:800;transform:scale(${k});opacity:${clamp((u - 2.2 - i * .15) / .1)};box-shadow:0 10px 30px rgba(0,0,0,.35)">${icon(g, 32, TT.acc, 6)} ${TT.name} · ${TT.tag}</div>`; }).join('')}</div></div>`;
+  h += '</div>';
   $('layer').innerHTML = h;
 }
 function sSchedule(u, d) {
@@ -260,7 +255,7 @@ function sCyber(it, u, d) {
   N.forEach(([x, y, lbl, ic], i) => { const a = u - .2 - i * .2, k = spring(a / .9), big = !i, r = big ? 140 : 95;
     h += `<div class="abs" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:${T.c2};border:4px solid ${T.acc};display:flex;align-items:center;justify-content:center;transform:scale(${k});box-shadow:0 0 50px ${T.acc}44">${icon(ic, big ? 130 : 84, '#fff')}</div>
       <div class="abs" style="left:${x - 200}px;width:400px;top:${y + r + 14}px;text-align:center;font:800 40px Heebo;opacity:${clamp((a - .2) / .3)}">${lbl}</div>`; });
-  h += sticker('סייבר', 960, 110, -3, u - .3, T.acc, false, out) + '</div>';
+  h += '</div>';
   $('layer').innerHTML = h;
 }
 function sFinance(it, u, d) {
@@ -289,7 +284,7 @@ function sMuseum(it, u, d) {
   const cols = [['scroll', 'היסטוריה', ['מסע העם היהודי לאורך הדורות', 'קהילות ובתי כנסת מרחבי העולם', 'הגירה, גלות ושיבה']],
     ['civics', 'אזרחות', ['זהות יהודית וישראלית', 'פלורליזם וקבלת השונה', 'חופש ביטוי: הומור ככלי לביקורת']]];
   let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
-  h += `<div class="abs big" style="left:0;width:1920px;top:110px;text-align:center;font-size:66px;opacity:${clamp(u / .3)}">סיור במוזיאון אנו: <span style="color:${T.acc}">מהפנים אל החוץ</span></div>`;
+  h += `<div class="abs big" style="left:0;width:1920px;top:110px;text-align:center;font-size:66px;opacity:${clamp(u / .3)}">מוזיאון אנו: <span style="color:${T.acc}">איך זה מתחבר למקצועות?</span></div>`;
   const mk = spring((u - .3) / 1);
   h += `<div class="abs" style="left:810px;top:410px;width:300px;height:300px;border-radius:50%;background:${T.acc};display:flex;flex-direction:column;align-items:center;justify-content:center;transform:scale(${mk});box-shadow:0 0 0 14px ${T.acc}33,0 0 80px ${T.acc}66">
     ${icon('g9', 90, T.c1, 4.5)}<div style="font:900 44px Heebo;color:${T.c1};margin-top:8px">מוזיאון אנו</div><div style="font:700 26px Heebo;color:${T.c1}">זהות · עם · תרבות</div></div>`;

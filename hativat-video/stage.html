@@ -103,26 +103,35 @@ const items = []; let T = 0; const sfx = [];
 const add = (o, beats) => { o.start = T; o.dur = beats * BEAT; items.push(o); T += o.dur; return o; };
 const APPLE = [['איך', 0, 1.5], ['נראית', 1.5, 1.5], ['הדרך', 3, 2], ['שלנו', 5, 2], ['בחטיבת', 7, 2.5], ['הנעורים?', 9.5, 5.5]];
 add({ type: 'apple', th: 'intro' }, 16);
-add({ type: 'hello', th: 'intro' }, 12);
-add({ type: 'schedule', th: 'intro' }, 9);
+add({ type: 'hello', th: 'intro' }, 11);
+add({ type: 'stats', th: 'intro' }, 9);
+add({ type: 'schedule', th: 'intro' }, 8);
+add({ type: 'day', th: 'intro' }, 10);
 add({ type: 'title', th: 'g7', gi: 0 }, 7);
-add({ type: 'clubgrid', th: 'g7', gi: 0 }, 14);
+add({ type: 'belong', th: 'g7', gi: 0 }, 11);
+add({ type: 'clubopen', th: 'g7', gi: 0 }, 7);
+CLUBS.forEach((c, i) => add({ type: 'club', th: 'g7', gi: 0, c, ci: i }, 4.5));
 add({ type: 'title', th: 'g8', gi: 1 }, 7);
-add({ type: 'cyber', th: 'g8', gi: 1 }, 11);
+add({ type: 'cyber', th: 'g8', gi: 1 }, 12);
+add({ type: 'growth', th: 'g8', gi: 1 }, 11);
 add({ type: 'finance', th: 'g8', gi: 1 }, 12);
 add({ type: 'title', th: 'g9', gi: 2 }, 7);
-add({ type: 'venn', th: 'g9', gi: 2 }, 11);
+add({ type: 'door', th: 'g9', gi: 2 }, 10);
+add({ type: 'venn', th: 'g9', gi: 2 }, 10);
 add({ type: 'museum', th: 'g9', gi: 2 }, 13);
-add({ type: 'outro', th: 'intro' }, 22);
+add({ type: 'timeline', th: 'g9', gi: 2 }, 10);
+add({ type: 'outro', th: 'intro' }, 18);
+add({ type: 'end', th: 'intro' }, 10);
 const TOTAL = T;
 for (const it of items) {
-  if (['title', 'outro', 'hello', 'schedule'].includes(it.type)) sfx.push({ t: it.start, k: 'whoosh' });
+  if (['title', 'outro', 'hello', 'schedule', 'stats', 'day', 'belong', 'clubopen', 'growth', 'door', 'timeline', 'end'].includes(it.type)) sfx.push({ t: it.start, k: 'whoosh' });
   if (it.type === 'club') { sfx.push({ t: it.start, k: 'swish' }); sfx.push({ t: it.start + .35, k: 'pop' }); }
   if (it.type === 'statement') it.lines.forEach((l, i) => sfx.push({ t: it.start + .25 + i * .8, k: 'tick' }));
 }
 APPLE.forEach(([w, b]) => sfx.push({ t: b * BEAT, k: 'tick' }));
-sfx.push({ t: items.at(-1).start + 3.0, k: 'confetti' });
-window.TIMING = { total: TOTAL, sfx, apple: 16, drop: items[1].start, outro: items.at(-1).start };
+sfx.push({ t: items.find(x => x.type === 'outro').start + 3.0, k: 'confetti' });
+const OUTRO_I = items.find(x => x.type === 'outro');
+window.TIMING = { total: TOTAL, sfx, apple: 16, drop: items[1].start, outro: OUTRO_I.start };
 
 // ---------- helpers ----------
 function bounceText(txt, u, a0, step, color = '#fff', dy = 140) {
@@ -153,6 +162,100 @@ function rings(cx, cy, r0, spread, t, col, op = .45, n = 2) {
 }
 
 // ---------- scenes ----------
+function sStats(it, u, d) {
+  setBg('#141416', '#0a0a0b'); const acc = TH.intro.acc, out = eIn((u - (d - .35)) / .35); marquee('חטיבת הנעורים', it.start + u, .8);
+  const S = [['3', 'שכבות', 'g7'], ['11', 'חוגים לבחירה', 'art'], ['5', 'מגמות עתיד', 'g8']];
+  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
+  S.forEach(([num, lbl, ic], i) => { const a = u - .2 - i * .3, k = spring(a / 1), x = 1460 - i * 500, v = Math.round(+num * eOut((a - .1) / 1));
+    h += `<div class="abs" style="left:${x - 210}px;top:290px;width:420px;height:500px;border-radius:40px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);text-align:center;opacity:${clamp(a / .15)};transform:translateY(${(1 - k) * 120}px)">
+      <div style="margin-top:56px">${icon(ic, 84, acc)}</div><div style="font:900 200px/1 Heebo;margin-top:14px;direction:ltr">${v}</div>
+      <div style="font:800 48px Heebo;color:${acc};margin-top:18px">${lbl}</div></div>`; });
+  $('layer').innerHTML = h + '</div>';
+}
+function sDay(it, u, d) {
+  setBg('#1a1d3a', '#0e1024'); const acc = '#d4ff3f', out = eIn((u - (d - .35)) / .35); marquee('סדר יום חדש', it.start + u, .8);
+  const P = [['book', 'לומדים', '#67e8f9'], ['soccer', 'זזים', '#d9f99d'], ['art', 'יוצרים', '#fdba74'], ['heart', 'מתחברים', '#f9a8d4']];
+  ICONS.book = ICONS.book || '<path d="M32 14C24 8 14 8 8 10v40c6-2 16-2 24 4 8-6 18-6 24-4V10c-6-2-16-2-24 4zM32 14v40"/>';
+  const pk = eIO((u - .3) / 2);
+  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
+  h += `<div class="abs big" style="left:0;width:1920px;top:130px;text-align:center;font-size:84px">${bounceText('יום אחד. הכול בו.', u, .1, .04)}</div>`;
+  h += `<svg class="abs" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px"><line x1="1680" y1="560" x2="240" y2="560" stroke="rgba(255,255,255,.15)" stroke-width="8" stroke-linecap="round"/><line x1="1680" y1="560" x2="${1680 - 1440 * pk}" y2="560" stroke="${acc}" stroke-width="8" stroke-linecap="round"/></svg>`;
+  P.forEach(([ic, lbl, col], i) => { const x = 1500 - i * 360, a = u - .6 - i * .5, k = spring(a / .9);
+    h += `<div class="abs" style="left:${x - 110}px;top:450px;width:220px;height:220px;border-radius:50%;background:#14172e;border:5px solid ${col};display:flex;align-items:center;justify-content:center;transform:scale(${k});box-shadow:0 0 50px ${col}44">${icon(ic, 110, '#fff')}</div>
+      <div class="abs big" style="left:${x - 200}px;width:400px;top:710px;text-align:center;font-size:64px;color:${col};opacity:${clamp(a / .2)}">${lbl}</div>`; });
+  $('layer').innerHTML = h + '</div>';
+}
+function sBelong(it, u, d) {
+  const T = TH.g7, out = eIn((u - (d - .35)) / .35), t = it.start + u; setBg(T.c1, T.c2); marquee('שייכות', t, .9);
+  const n = 12, R = 300, cx = 960, cy = 560, gather = eIO((u - .3) / 1.6);
+  seed = 5; const pts = Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2; return [cx + Math.cos(a) * R, cy + Math.sin(a) * R, 200 + rnd() * 1520, 150 + rnd() * 780]; });
+  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}"><svg class="abs" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px">`;
+  const P = pts.map(([x, y, sx, sy]) => [lerp(sx, x, gather), lerp(sy, y, gather)]);
+  const lk = eOut((u - 1.8) / 1);
+  P.forEach(([x, y], i) => { const [x2, y2] = P[(i + 1) % n], [x3, y3] = P[(i + 4) % n];
+    h += `<line x1="${x}" y1="${y}" x2="${lerp(x, x2, lk)}" y2="${lerp(y, y2, lk)}" stroke="${T.acc}" stroke-width="4" opacity=".8"/><line x1="${x}" y1="${y}" x2="${lerp(x, x3, lk)}" y2="${lerp(y, y3, lk)}" stroke="${T.acc}" stroke-width="2" opacity=".35"/>`; });
+  h += '</svg>';
+  P.forEach(([x, y], i) => { h += `<div class="abs" style="left:${x - 42}px;top:${y - 42}px;width:84px;height:84px;border-radius:50%;background:${i % 3 ? '#fff' : T.acc};display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.3);transform:translateY(${Math.sin(t * 2 + i) * 5}px)"><svg viewBox="0 0 64 64" width="56" height="56" fill="${T.c1}"><circle cx="32" cy="22" r="11"/><path d="M12 56c0-12 9-20 20-20s20 8 20 20z"/></svg></div>`; });
+  const hk = spring((u - 2.4) / 1);
+  h += `<div class="abs" style="left:${cx - 110}px;top:${cy - 110}px;width:220px;height:220px;display:flex;align-items:center;justify-content:center;transform:scale(${hk})">${icon('heart', 190, T.acc, 4)}</div>`;
+  h += sticker('כל אחד שייך', 960, 130, -2, u - 2.8, T.acc, false, out);
+  $('layer').innerHTML = h + '</div>';
+}
+function sClubOpen(it, u, d) {
+  const T = TH.g7, out = eIn((u - (d - .35)) / .35); setBg(T.c1, T.c2); marquee('חוגים', it.start + u, 1);
+  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
+  CLUBS.forEach(([ic, nm, c1, acc], i) => { const a = u - .1 - i * .07, k = spring(a / .8), ang = i / CLUBS.length * Math.PI * 2 + u * .3, R = 380 + Math.sin(u * 2 + i) * 10;
+    h += `<div class="abs" style="left:${960 + Math.cos(ang) * R * 1.35 - 60}px;top:${540 + Math.sin(ang) * R - 60}px;width:120px;height:120px;border-radius:32px;background:${c1};border:3px solid ${acc};display:flex;align-items:center;justify-content:center;transform:scale(${k});opacity:${clamp(a / .15)}">${icon(ic, 70, '#fff', 4)}</div>`; });
+  h += `<div class="abs big" style="left:0;width:1920px;top:380px;text-align:center;font-size:200px;line-height:1;direction:ltr">${Math.round(11 * eOut((u - .3) / 1.2))}</div>
+    <div class="abs big" style="left:0;width:1920px;top:600px;text-align:center;font-size:84px;color:${T.acc}">${bounceText('חוגים לבחירה', u, .9, .05, T.acc)}</div>`;
+  $('layer').innerHTML = h + '</div>';
+}
+function sGrowth(it, u, d) {
+  const T = TH.g8, out = eIn((u - (d - .35)) / .35); setBg(T.c1, T.c2); marquee('חינוך פיננסי', it.start + u, 1);
+  const vals = [.22, .3, .27, .42, .5, .46, .64, .78, .92], X0 = 300, W = 1320, H = 560, base = 880;
+  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
+  h += `<div class="abs big" style="left:0;width:1920px;top:120px;text-align:center;font-size:84px">${bounceWords('לומדים לתכנן קדימה', u, .1, .15, i => i === 1 ? T.acc : '#fff')}</div>`;
+  h += `<div class="abs" style="left:${X0 - 30}px;top:${base}px;width:${W + 60}px;height:4px;background:#fff6"></div>`;
+  const bw = W / vals.length;
+  vals.forEach((v, i) => { const g = eOut((u - .5 - i * .12) / .7), bh = v * H * g;
+    h += `<div class="abs" style="left:${X0 + i * bw + 14}px;top:${base - bh}px;width:${bw - 28}px;height:${bh}px;border-radius:14px 14px 0 0;background:linear-gradient(180deg,${T.acc},${T.acc}33)"></div>`; });
+  const pts = vals.map((v, i) => `${X0 + i * bw + bw / 2},${base - v * H - 36}`).join(' ');
+  h += `<svg class="abs" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px"><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1700" stroke-dashoffset="${1700 * (1 - eIO((u - 1.4) / 1.4))}"/></svg>`;
+  h += sticker('תקציב', 400, 360, -4, u - 2.2, T.acc, false, out) + sticker('חיסכון', 760, 320, 3, u - 2.5, T.acc, true, out) + sticker('השקעה', 1140, 330, -3, u - 2.8, T.acc, false, out);
+  $('layer').innerHTML = h + '</div>';
+}
+function sDoor(it, u, d) {
+  const T = TH.g9, out = eIn((u - (d - .35)) / .35); setBg(T.c1, T.c2); marquee('מהפנים אל החוץ', it.start + u, .9);
+  const op = eIO((u - .6) / 1.2), light = clamp((u - .8) / 1);
+  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out};perspective:1600px">`;
+  h += `<div class="abs" style="left:760px;top:220px;width:400px;height:640px;border-radius:12px;background:radial-gradient(ellipse at 50% 60%,#fff8dc,${T.acc} 55%,#fff0 100%);opacity:${light};box-shadow:0 0 ${200 * light}px ${T.acc}"></div>`;
+  h += `<div class="abs" style="left:740px;top:200px;width:440px;height:680px;border:14px solid #fff;border-bottom:none;border-radius:14px 14px 0 0"></div>`;
+  h += `<div class="abs" style="left:754px;top:214px;width:412px;height:666px;background:linear-gradient(90deg,#5c260b,#7a3410);border-radius:6px;transform-origin:0 50%;transform:rotateY(${-op * 78}deg);box-shadow:inset 0 0 0 8px #0003"><div style="position:absolute;right:40px;top:330px;width:26px;height:26px;border-radius:50%;background:${T.acc}"></div></div>`;
+  for (let i = 0; i < 14; i++) { seed = 100 + i; const a = rnd() * Math.PI * 2, sp = 150 + rnd() * 450, f = ((u * .5 + rnd()) % 1) * light;
+    h += `<div class="abs" style="left:${960 + Math.cos(a) * sp * f * 1.6}px;top:${540 + Math.sin(a) * sp * f * 1.3}px;width:10px;height:10px;border-radius:50%;background:#fff;opacity:${(1 - f) * light}"></div>`; }
+  h += `<div class="abs big" style="left:0;width:1920px;top:920px;text-align:center;font-size:76px">${bounceWords('יוצאים מהמסגרת', u, 1.6, .18, i => i ? T.acc : '#fff')}</div>`;
+  $('layer').innerHTML = h + '</div>';
+}
+function sTimeline(it, u, d) {
+  const T = TH.g9, out = eIn((u - (d - .35)) / .35); setBg(T.c1, T.c2); marquee('ט׳', it.start + u, .9);
+  const P = [['scroll', 'עבר', 'לומדים מה היה'], ['civics', 'הווה', 'מבינים איך זה עובד'], ['g8', 'עתיד', 'משפיעים על מה שיהיה']], xs = [1440, 960, 480], y = 520, pk = eIO((u - .2) / 1.8);
+  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
+  h += `<div class="abs big" style="left:0;width:1920px;top:150px;text-align:center;font-size:76px;opacity:${clamp(u / .3)}">היסטוריה <span style="color:${T.acc}">+</span> אזרחות</div>`;
+  h += `<svg class="abs" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px"><line x1="1700" y1="${y}" x2="${1700 - 1480 * pk}" y2="${y}" stroke="${T.acc}" stroke-width="6" stroke-linecap="round"/></svg>`;
+  P.forEach(([ic, t1, t2], i) => { const a = u - .5 - i * .6, k = spring(a / .9);
+    h += `<div class="abs" style="left:${xs[i] - 100}px;top:${y - 100}px;width:200px;height:200px;border-radius:50%;background:${T.c1};border:5px solid ${T.acc};display:flex;align-items:center;justify-content:center;transform:scale(${k})">${icon(ic, 100, '#fff')}</div>
+      <div class="abs big" style="left:${xs[i] - 250}px;width:500px;top:${y + 130}px;text-align:center;font-size:76px;opacity:${clamp(a / .2)}">${t1}</div>
+      <div class="abs" style="left:${xs[i] - 250}px;width:500px;top:${y + 230}px;text-align:center;font:700 36px Heebo;color:${T.acc};opacity:${clamp((a - .2) / .3)}">${t2}</div>`; });
+  $('layer').innerHTML = h + '</div>';
+}
+function sEnd(it, u, d) {
+  setBg('#141416', '#0a0a0b'); const acc = TH.intro.acc;
+  let h = rings(960, 470, 200, 500, u, acc, .3, 3);
+  h += `<div class="abs big" style="left:0;width:1920px;top:560px;text-align:center;font-size:130px;line-height:1">${bounceText('חטיבת הנעורים', u, .5, .05)}</div>
+    <div class="abs big" style="left:0;width:1920px;top:730px;text-align:center;font-size:54px;color:${acc}">${bounceWords('כאן כל תלמיד מוצא את הדרך שלו', u, 1.2, .12, () => acc)}</div>`;
+  $('layer').innerHTML = h;
+  $('fade').style.opacity = eIn((u - (d - 1)) / 1);
+}
 function sApple(u) {
   $('bg').style.background = 'radial-gradient(ellipse at 50% 40%,#fff 0%,#f5f5f7 60%,#ebebf0 100%)'; $('bg').innerHTML = '';
   $('vig').style.opacity = 0; $('grain').style.opacity = .04;
@@ -313,14 +416,14 @@ function sOutro(it, u, d) {
   for (const p of CONF) { const s = u - 3.0 - p.d; if (s <= 0) continue; const drag = Math.exp(-s * .9);
     const x = p.x + p.vx * (1 - drag) / .9, y = p.y + p.vy * (1 - drag) / .9 + 400 * s * s; if (y > 1150) continue;
     cx2.save(); cx2.translate(x, y); cx2.rotate(p.r + p.vr * s); cx2.scale(1, Math.cos(s * 6 + p.r)); cx2.fillStyle = p.c; cx2.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx2.restore(); }
-  $('fade').style.opacity = eIn((u - (d - .9)) / .9);
+  $('flash').style.opacity = .6 * eIn((u - (d - .3)) / .3);
 }
 function drawChrome(it, u) {
   const L = $('logo'), tg = $('tag');
   if (it.type === 'apple') { L.style.opacity = 0; tg.style.opacity = 0; return; }
-  if (it.type === 'hello' || it.type === 'outro') {
-    const k = spring((u - (it.type === 'outro' ? .9 : .4)) / 1);
-    L.style.cssText = `opacity:1;left:960px;top:${it.type === 'outro' ? 150 : 90}px;transform:translateX(-50%) scale(${k * 1.35});transform-origin:50% 0`;
+  if (it.type === 'hello' || it.type === 'outro' || it.type === 'end') {
+    const k = spring((u - (it.type === 'outro' ? .9 : it.type === 'end' ? .1 : .4)) / 1) * (it.type === 'end' ? 1.4 : 1);
+    L.style.cssText = `opacity:1;left:960px;top:${it.type === 'outro' ? 150 : it.type === 'end' ? 240 : 90}px;transform:translateX(-50%) scale(${k * 1.35});transform-origin:50% 0`;
   } else L.style.cssText = 'opacity:.95;left:44px;top:36px;transform:none';
   if (it.gi === undefined || it.type === 'title') { tg.style.opacity = 0; return; }
   const T = TH[it.th]; tg.style.opacity = 1;
@@ -334,7 +437,8 @@ async function render(t) {
   if (it.type !== 'outro') $('conf').getContext('2d').clearRect(0, 0, 1920, 1080);
   ({ apple: () => sApple(u), hello: () => sHello(u, d), schedule: () => sSchedule(u, d), title: () => sTitle(it, u, d), statement: () => sStatement(it, u, d),
     clubgrid: () => sClubgrid(it, u, d), club: () => sClub(it, u, d), cyber: () => sCyber(it, u, d), finance: () => sFinance(it, u, d),
-    venn: () => sVenn(it, u, d), museum: () => sMuseum(it, u, d), outro: () => sOutro(it, u, d) })[it.type]();
+    venn: () => sVenn(it, u, d), museum: () => sMuseum(it, u, d), outro: () => sOutro(it, u, d), stats: () => sStats(it, u, d), day: () => sDay(it, u, d), belong: () => sBelong(it, u, d),
+    clubopen: () => sClubOpen(it, u, d), growth: () => sGrowth(it, u, d), door: () => sDoor(it, u, d), timeline: () => sTimeline(it, u, d), end: () => sEnd(it, u, d) })[it.type]();
   drawChrome(it, u);
 }
 window.ready = (async () => { await Promise.all(['400', '600', '700', '800', '900'].map(w => document.fonts.load(`${w} 40px Heebo`, 'אבגד abc 012'))); await document.fonts.ready; return true; })();

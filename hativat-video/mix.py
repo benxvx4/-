@@ -9,8 +9,8 @@ for n, t, mx, _ in lines:
     parts.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={int(t*1000)}|{int(t*1000)}[n{k}]')
 if not parts: sys.exit('no narration clips found')
 labels = ''.join(p[p.rindex('['):] for p in parts)
-fc = ';'.join(parts) + f';{labels}amix=inputs={len(parts)}:normalize=0,volume=1.6,apad,asplit[v1][v2];' \
-     '[1:a]aresample=48000[m];[m][v1]sidechaincompress=threshold=0.03:ratio=8:attack=40:release=450[md];' \
+fc = ';'.join(parts) + f';{labels}amix=inputs={len(parts)}:normalize=0,volume=2.2,apad,asplit[v1][v2];' \
+     '[1:a]aresample=48000[m];[m][v1]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=500[md];' \
      '[md][v2]amix=inputs=2:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=11[a]'
 out = sys.argv[1] if len(sys.argv) > 1 else 'hativat-haneurim-narrated.mp4'
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', *ins, '-filter_complex', fc, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], check=True)

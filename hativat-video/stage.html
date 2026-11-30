@@ -129,7 +129,8 @@ for (const it of items) {
   if (it.type === 'statement') it.lines.forEach((l, i) => sfx.push({ t: it.start + .25 + i * .8, k: 'tick' }));
 }
 APPLE.forEach(([w, b]) => sfx.push({ t: b * BEAT, k: 'tick' }));
-sfx.push({ t: items.find(x => x.type === 'outro').start + 3.0, k: 'confetti' });
+[2.5, 3.3, 3.95, 4.85, 5.6].forEach(x => sfx.push({ t: items.find(y => y.type === 'outro').start + x, k: 'pop' }));
+sfx.push({ t: items.find(x => x.type === 'outro').start + 6.2, k: 'confetti' });
 const OUTRO_I = items.find(x => x.type === 'outro');
 window.TIMING = { scenes: items.map(x => [x.type + (x.c ? ':' + x.c[1] : x.ttl ? ':' + x.ttl : x.th ? ':' + x.th : ''), +x.start.toFixed(2), +x.dur.toFixed(2)]), total: TOTAL, sfx, apple: 16, drop: items[1].start, outro: OUTRO_I.start };
 
@@ -249,7 +250,7 @@ function sTimeline(it, u, d) {
   $('layer').innerHTML = h + '</div>';
 }
 function sEnd(it, u, d) {
-  setBg('#141416', '#0a0a0b'); const acc = TH.intro.acc;
+  setBg('#141416', '#0a0a0b'); const acc = TH.intro.acc; $('bg').innerHTML += mosaic(u + 40, clamp(u / .6), '#0a0a0b', .64, 1 + u * .02);
   let h = rings(960, 470, 200, 500, u, acc, .3, 3);
   h += `<div class="abs big" style="left:0;width:1920px;top:560px;text-align:center;font-size:130px;line-height:1">${bounceText('חטיבת הנעורים', u, .5, .05)}</div>
     <div class="abs big" style="left:0;width:1920px;top:730px;text-align:center;font-size:54px;color:${acc}">${bounceWords('כאן כל תלמיד מוצא את הדרך שלו', u, 1.2, .12, () => acc)}</div>`;
@@ -271,9 +272,18 @@ function sApple(u) {
   h += `<div class="abs" style="left:760px;top:760px;width:400px;height:2px;background:rgba(0,0,0,.08)"><div style="height:100%;width:${clamp(bt / 15) * 100}%;background:rgba(0,0,0,.45);margin-left:auto"></div></div>`;
   $('layer').innerHTML = h;
 }
+const MOS = Object.keys(DIMS);
+function mosaic(t, op, tint = '#0a0a0b', alpha = .78, zoom = 1) {
+  const cw = 330, ch = 250, cols = 7; let h = `<div class="full" style="overflow:hidden;opacity:${op}"><div class="full" style="transform:scale(${zoom}) rotate(-4deg)">`;
+  for (let c = 0; c < cols; c++) { const dir = c % 2 ? 1 : -1, off = ((t * 38 * dir) % (ch + 16) + (ch + 16)) % (ch + 16);
+    for (let r = -1; r < 6; r++) { const n = MOS[((c * 7 + r + 7) * 11) % MOS.length];
+      h += `<div class="abs" style="left:${-170 + c * (cw + 16)}px;top:${-140 + r * (ch + 16) + off}px;width:${cw}px;height:${ch}px;border-radius:18px;overflow:hidden"><img src="img/${n}_sm.jpg" style="width:100%;height:100%;object-fit:cover"></div>`; } }
+  return h + `</div><div class="full" style="background:radial-gradient(ellipse at center,${tint}${Math.round(alpha * 255).toString(16)} 0%,${tint}e0 100%)"></div></div>`;
+}
 function sHello(u, d) {
   setBg('#141416', '#0a0a0b'); const T = TH.intro, out = eIn((u - (d - .4)) / .4);
   $('flash').style.opacity = .85 * (1 - clamp(u / .25));
+  $('bg').innerHTML += mosaic(u, clamp(u / .4), '#0a0a0b', .58, 1.15 - u * .02);
   let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out};transform:scale(${1 + out * .2})">` + rings(960, 540, 260, 520, u, T.acc, .3, 3);
   h += `<div class="abs big" style="left:0;width:1920px;top:420px;text-align:center;font-size:210px;line-height:1">${bounceText('חטיבת הנעורים', u, .5, .06)}</div>`;
   h += `<div class="abs big" style="left:0;width:1920px;top:690px;text-align:center;font-size:60px;color:${T.acc}">${bounceWords('שלוש שכבות. דרך אחת.', u, 1.4, .14, () => T.acc)}</div>`;
@@ -444,16 +454,16 @@ function sOutro(it, u, d) {
   setBg('#141416', '#0a0a0b'); const acc = TH.intro.acc, cx = 960, cy = 580;
   const P = [[330, 420], [1590, 420], [270, 720], [1650, 720], [960, 950]];
   let h = `<svg class="abs" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px">`;
-  P.forEach(([x, y], i) => { const a = u - 2.1 - i * .25, L = Math.hypot(x - cx, y - cy); h += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${acc}" stroke-width="3" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - eIO(a / .5))}" opacity=".7"/>`; });
+  const PD0 = [2.1, 2.9, 3.55, 4.45, 5.2]; P.forEach(([x, y], i) => { const a = u - PD0[i], L = Math.hypot(x - cx, y - cy); h += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${acc}" stroke-width="3" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - eIO(a / .5))}" opacity=".7"/>`; });
   h += '</svg>' + (u > 1.5 ? rings(cx, cy, 230, 260, u, acc, .35) : '');
   h += `<div class="abs" style="left:${cx - 230}px;top:${cy - 230}px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,#1d1d22,#0d0d10);border:3px solid ${acc};box-shadow:0 0 80px ${acc}44;transform:scale(${spring((u - .3) / 1)})"></div>
     <div class="abs big" style="left:0;width:1920px;top:${cy - 120}px;text-align:center;font-size:120px;line-height:1">${bounceText('העתיד', u, .6, .07)}</div>
     <div class="abs big" style="left:0;width:1920px;top:${cy + 20}px;text-align:center;font-size:66px;line-height:1">${bounceWords('כבר כאן...', u, 1.2, .2, () => acc)}</div>`;
-  TRACKS.forEach(([w, ic, col], i) => { const [x, y] = P[i], a = u - 2.5 - i * .25, k = spring(a / .8);
+  const PD = [2.5, 3.3, 3.95, 4.85, 5.6]; TRACKS.forEach(([w, ic, col], i) => { const [x, y] = P[i], a = u - PD[i], k = spring(a / .8);
     h += `<div class="abs big" style="left:${x}px;top:${y}px;padding:16px 34px 22px;border-radius:999px;background:#fff;color:#111;font-size:48px;transform:translate(-50%,-50%) scale(${k});opacity:${clamp(a / .1)};box-shadow:8px 8px 0 ${col}">${icon(ic, 44, '#111', 5)} ${w}</div>`; });
   $('layer').innerHTML = h;
   const cx2 = $('conf').getContext('2d'); cx2.clearRect(0, 0, 1920, 1080);
-  for (const p of CONF) { const s = u - 3.0 - p.d; if (s <= 0) continue; const drag = Math.exp(-s * .9);
+  for (const p of CONF) { const s = u - 6.2 - p.d; if (s <= 0) continue; const drag = Math.exp(-s * .9);
     const x = p.x + p.vx * (1 - drag) / .9, y = p.y + p.vy * (1 - drag) / .9 + 400 * s * s; if (y > 1150) continue;
     cx2.save(); cx2.translate(x, y); cx2.rotate(p.r + p.vr * s); cx2.scale(1, Math.cos(s * 6 + p.r)); cx2.fillStyle = p.c; cx2.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx2.restore(); }
   $('flash').style.opacity = .6 * eIn((u - (d - .3)) / .3);

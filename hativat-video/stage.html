@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link href="fonts/heebo.css" rel="stylesheet">
+<script src="img/dims.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1920px;height:1080px;overflow:hidden;background:#111;font-family:Heebo,sans-serif;color:#fff}
@@ -12,10 +13,11 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#111;font-family
 .big span{display:inline-block}
 .marq{position:absolute;left:0;white-space:nowrap;font-weight:900;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.08);font-size:260px;line-height:1}
 .word{position:absolute;padding:10px 30px 14px;border-radius:14px;font-size:56px;font-weight:900;white-space:nowrap}
+.pcard{position:absolute;border-radius:28px;overflow:hidden;border:8px solid #fff;box-shadow:0 30px 70px rgba(0,0,0,.45)}.pcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #grain{position:absolute;inset:-200px;opacity:.1;mix-blend-mode:overlay;pointer-events:none}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.4) 100%);pointer-events:none}
 #tag{position:absolute;right:48px;top:40px;padding:10px 24px 14px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);font-size:26px;font-weight:800;white-space:nowrap}
-#logo{position:absolute;left:44px;top:36px;padding:10px 22px 14px;border-radius:16px;background:#fff;color:#1b2a6b;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);transform-origin:0 0}
+#logo{position:absolute;left:44px;top:36px;padding:8px 14px;border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);transform-origin:0 0}#logo img{display:block;width:200px;height:auto}
 #logo b{display:block;font-size:34px;font-weight:900;letter-spacing:1px;line-height:1.1}
 #logo i{display:block;font-style:normal;font-size:17px;font-weight:700;opacity:.75}
 </style>
@@ -25,10 +27,10 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#111;font-family
 <div class="full" id="marq"></div>
 <div class="full" id="layer"></div>
 <div id="tag"></div>
-<div id="logo"><b>אורט</b><i>אפרידר אשקלון</i></div>
 <canvas id="conf" width="1920" height="1080" class="abs" style="left:0;top:0"></canvas>
 <div class="full" id="wipe"></div>
 <div id="vig"></div>
+<div id="logo"><img src="photos/logo/logo.png"></div>
 <canvas id="grain" width="512" height="512"></canvas>
 <div class="full" id="flash" style="background:#fff;opacity:0"></div>
 <div class="full" id="fade" style="background:#000;opacity:0"></div>
@@ -84,17 +86,16 @@ const TH = {
   g9: { c1: '#8a3b12', c2: '#5c260b', acc: '#fdba74', name: 'שכבה ט׳', tag: 'יוצאים מהמסגרת, מהפנים אל החוץ', short: 'ט׳' },
 };
 const CLUBS = [
-  ['cooking', 'בישול', '#3f5f1c', '#fef08a', 'מבשלים, טועמים ונהנים ביחד'],
-  ['art', 'אומנות', '#8f2d1d', '#fdba74', 'צבע, דמיון וביטוי אישי'],
-  ['dj', 'D.J', '#2a1458', '#c4b5fd', 'מיקסים, ביטים ומוזיקה'],
-  ['fashion', 'עיצוב ואופנה', '#4a0f2c', '#f9a8d4', 'מרעיון על הנייר לבגד עם סטייל'],
-  ['soccer', 'כדורגל', '#0f5132', '#d9f99d', 'משחק, צוות וביטחון עצמי'],
-  ['pilates', 'פילאטיס', '#155e63', '#a7f3e4', 'גמישות, כוח ושקט פנימי'],
-  ['pingpong', 'פינג פונג', '#1d3f8f', '#fecaca', 'ריכוז, מהירות והרבה כיף'],
-  ['zumba', 'זומבה', '#9d174d', '#fde68a', 'קצב, אנרגיה ותנועה'],
-  ['basketball', 'כדורסל', '#9a3412', '#fed7aa', 'קולעים, מוסרים, מנצחים'],
-  ['mma', 'MMA', '#1c1c1f', '#ef4444', 'משמעת, כבוד וכוח פנימי'],
-  ['dance', 'מחול', '#6b21a8', '#f5d0fe', 'תנועה, הבעה וביטוי עצמי'],
+  ['cooking', 'בישול', '#3f5f1c', '#fef08a', 'מבשלים, טועמים ונהנים ביחד', ['cooking02', 'cooking01', 'cooking06']],
+  ['art', 'אומנות', '#8f2d1d', '#fdba74', 'צבע, דמיון וביטוי אישי', ['art05', 'art01', 'art03']],
+  ['dj', 'D.J', '#2a1458', '#c4b5fd', 'מיקסים, ביטים ומוזיקה', ['dj01', 'dj03']],
+  ['fashion', 'עיצוב ואופנה', '#4a0f2c', '#f9a8d4', 'מרעיון על הנייר לבגד עם סטייל', ['fashion02', 'fashion05', 'fashion07']],
+  ['soccer', 'כדורגל', '#0f5132', '#d9f99d', 'משחק, צוות וביטחון עצמי', ['football02', 'football01']],
+  ['pilates', 'פילאטיס', '#155e63', '#a7f3e4', 'גמישות, כוח ושקט פנימי', ['pilates06', 'movement02', 'pilates05']],
+  ['pingpong', 'פינג פונג', '#1d3f8f', '#fecaca', 'ריכוז, מהירות והרבה כיף', ['pingpong01', 'pingpong02']],
+  ['zumba', 'זומבה', '#9d174d', '#fde68a', 'קצב, אנרגיה ותנועה', ['dance03', 'dance01']],
+  ['mma', 'MMA', '#1c1c1f', '#ef4444', 'משמעת, כבוד וכוח פנימי', ['mma03', 'mma02']],
+  ['dance', 'מחול', '#6b21a8', '#f5d0fe', 'תנועה, הבעה וביטוי עצמי', ['dance02', 'pilates02']],
 ];
 const TRACKS = [['720', 'g8', '#d4ff3f'], ['גשרים', 'bridge', '#67e8f9'], ['גשרים פלוס', 'bridge', '#c4b5fd'], ['סייבר', 'shield', '#38bdf8'], ['מדעי המחשב', 'code', '#fdba74']];
 
@@ -104,34 +105,33 @@ const add = (o, beats) => { o.start = T; o.dur = beats * BEAT; items.push(o); T 
 const APPLE = [['איך', 0, 1.5], ['נראית', 1.5, 1.5], ['הדרך', 3, 2], ['שלנו', 5, 2], ['בחטיבת', 7, 2.5], ['הנעורים?', 9.5, 5.5]];
 add({ type: 'apple', th: 'intro' }, 16);
 add({ type: 'hello', th: 'intro' }, 11);
-add({ type: 'stats', th: 'intro' }, 9);
 add({ type: 'schedule', th: 'intro' }, 8);
-add({ type: 'day', th: 'intro' }, 10);
+add({ type: 'day', th: 'intro' }, 12);
 add({ type: 'title', th: 'g7', gi: 0 }, 7);
-add({ type: 'belong', th: 'g7', gi: 0 }, 11);
+add({ type: 'wall', th: 'g7', gi: 0, ph: ['ballgames06', 'ballgames04', 'art04', 'ballgames01', 'cooking09'], txt: 'כל אחד שייך' }, 13);
 add({ type: 'clubopen', th: 'g7', gi: 0 }, 7);
-CLUBS.forEach((c, i) => add({ type: 'club', th: 'g7', gi: 0, c, ci: i }, 4.5));
+CLUBS.forEach((c, i) => add({ type: 'club', th: 'g7', gi: 0, c, ci: i }, 6.5));
 add({ type: 'title', th: 'g8', gi: 1 }, 7);
-add({ type: 'cyber', th: 'g8', gi: 1 }, 12);
-add({ type: 'growth', th: 'g8', gi: 1 }, 11);
-add({ type: 'finance', th: 'g8', gi: 1 }, 12);
+add({ type: 'photo', th: 'g8', gi: 1, ph: ['finance03', 'finance01'], kick: 'שכבה ח׳', ttl: 'חינוך פיננסי', sub: 'לומדים לנהל כסף ולתכנן קדימה', st: ['תקציב', 'חיסכון', 'השקעה'] }, 9);
+add({ type: 'finance', th: 'g8', gi: 1 }, 11);
+add({ type: 'photo', th: 'g8', gi: 1, ph: ['cyber05', 'cyber06', 'cyber01'], kick: 'שכבה ח׳', ttl: 'סייבר', sub: 'כותבים את העתיד, ביחד', st: ['קוד', 'אבטחת מידע', 'חשיבה לוגית'] }, 9);
+add({ type: 'cyber', th: 'g8', gi: 1 }, 9);
 add({ type: 'title', th: 'g9', gi: 2 }, 7);
-add({ type: 'door', th: 'g9', gi: 2 }, 10);
-add({ type: 'venn', th: 'g9', gi: 2 }, 10);
+add({ type: 'door', th: 'g9', gi: 2 }, 9);
+add({ type: 'photo', th: 'g9', gi: 2, ph: ['museum06', 'museum03', 'museum01'], kick: 'שכבה ט׳', ttl: 'מוזיאון אנו', sub: 'סיפור של עם, זהות ותרבות', st: ['זהות', 'עם', 'תרבות'] }, 11);
 add({ type: 'museum', th: 'g9', gi: 2 }, 13);
-add({ type: 'timeline', th: 'g9', gi: 2 }, 10);
 add({ type: 'outro', th: 'intro' }, 18);
 add({ type: 'end', th: 'intro' }, 10);
 const TOTAL = T;
 for (const it of items) {
-  if (['title', 'outro', 'hello', 'schedule', 'stats', 'day', 'belong', 'clubopen', 'growth', 'door', 'timeline', 'end'].includes(it.type)) sfx.push({ t: it.start, k: 'whoosh' });
+  if (['title', 'outro', 'hello', 'schedule', 'day', 'wall', 'clubopen', 'photo', 'finance', 'cyber', 'door', 'museum', 'end'].includes(it.type)) sfx.push({ t: it.start, k: 'whoosh' });
   if (it.type === 'club') { sfx.push({ t: it.start, k: 'swish' }); sfx.push({ t: it.start + .35, k: 'pop' }); }
   if (it.type === 'statement') it.lines.forEach((l, i) => sfx.push({ t: it.start + .25 + i * .8, k: 'tick' }));
 }
 APPLE.forEach(([w, b]) => sfx.push({ t: b * BEAT, k: 'tick' }));
 sfx.push({ t: items.find(x => x.type === 'outro').start + 3.0, k: 'confetti' });
 const OUTRO_I = items.find(x => x.type === 'outro');
-window.TIMING = { total: TOTAL, sfx, apple: 16, drop: items[1].start, outro: OUTRO_I.start };
+window.TIMING = { scenes: items.map(x => [x.type + (x.c ? ':' + x.c[1] : x.ttl ? ':' + x.ttl : x.th ? ':' + x.th : ''), +x.start.toFixed(2), +x.dur.toFixed(2)]), total: TOTAL, sfx, apple: 16, drop: items[1].start, outro: OUTRO_I.start };
 
 // ---------- helpers ----------
 function bounceText(txt, u, a0, step, color = '#fff', dy = 140) {
@@ -206,7 +206,7 @@ function sClubOpen(it, u, d) {
   let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
   CLUBS.forEach(([ic, nm, c1, acc], i) => { const a = u - .1 - i * .07, k = spring(a / .8), ang = i / CLUBS.length * Math.PI * 2 + u * .3, R = 380 + Math.sin(u * 2 + i) * 10;
     h += `<div class="abs" style="left:${960 + Math.cos(ang) * R * 1.35 - 60}px;top:${540 + Math.sin(ang) * R - 60}px;width:120px;height:120px;border-radius:32px;background:${c1};border:3px solid ${acc};display:flex;align-items:center;justify-content:center;transform:scale(${k});opacity:${clamp(a / .15)}">${icon(ic, 70, '#fff', 4)}</div>`; });
-  h += `<div class="abs big" style="left:0;width:1920px;top:380px;text-align:center;font-size:200px;line-height:1;direction:ltr">${Math.round(11 * eOut((u - .3) / 1.2))}</div>
+  h += `<div class="abs big" style="left:0;width:1920px;top:380px;text-align:center;font-size:200px;line-height:1;direction:ltr">${Math.round(CLUBS.length * eOut((u - .3) / 1.2))}</div>
     <div class="abs big" style="left:0;width:1920px;top:600px;text-align:center;font-size:84px;color:${T.acc}">${bounceText('חוגים לבחירה', u, .9, .05, T.acc)}</div>`;
   $('layer').innerHTML = h + '</div>';
 }
@@ -274,9 +274,9 @@ function sApple(u) {
 function sHello(u, d) {
   setBg('#141416', '#0a0a0b'); const T = TH.intro, out = eIn((u - (d - .4)) / .4);
   $('flash').style.opacity = .85 * (1 - clamp(u / .25));
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out};transform:scale(${1 + out * .2})">` + rings(960, 470, 260, 500, u, T.acc, .3, 3);
-  h += `<div class="abs big" style="left:0;width:1920px;top:250px;text-align:center;font-size:56px;color:${T.acc}">${bounceWords('כאן כל תלמיד מוצא את הדרך שלו', u, .2, .12, () => T.acc)}</div>`;
-  h += `<div class="abs big" style="left:0;width:1920px;top:360px;text-align:center;font-size:210px;line-height:1">${bounceText('חטיבת הנעורים', u, 1.1, .06)}</div>`;
+  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out};transform:scale(${1 + out * .2})">` + rings(960, 540, 260, 520, u, T.acc, .3, 3);
+  h += `<div class="abs big" style="left:0;width:1920px;top:420px;text-align:center;font-size:210px;line-height:1">${bounceText('חטיבת הנעורים', u, .5, .06)}</div>`;
+  h += `<div class="abs big" style="left:0;width:1920px;top:690px;text-align:center;font-size:60px;color:${T.acc}">${bounceWords('שלוש שכבות. דרך אחת.', u, 1.4, .14, () => T.acc)}</div>`;
   h += '</div>';
   $('layer').innerHTML = h;
 }
@@ -327,20 +327,60 @@ function sClubgrid(it, u, d) {
   h += `</div>${sticker(CLUBS.length + ' חוגים לבחירה', 960, 960, -2, u - 1.8, T.acc, true, out)}</div>`;
   $('layer').innerHTML = h;
 }
+const CROP = { football01: [4 / 3, '50% 30%'], football02: [4 / 3, '50% 28%'] };
+function fit(n, mw, mh) { let [w, h] = DIMS[n]; if (CROP[n]) { w = CROP[n][0]; h = 1; } const k = Math.min(mw / w, mh / h); return [w * k, h * k]; }
+function card(n, cx, cy, mw, mh, rot, a, u, d, out = 0, bw = 8) {
+  const [w, h] = fit(n, mw, mh), k = spring(a / .9), kb = 1.04 + .06 * clamp(u / d);
+  return `<div class="pcard" style="left:${cx - w / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px;border-width:${bw}px;opacity:${clamp(a / .12) * (1 - out)};transform:translateY(${(1 - k) * 160}px) rotate(${rot + (1 - k) * rot * 3}deg) scale(${.7 + .3 * k})"><img src="img/${n}.jpg" style="transform:scale(${kb});object-position:${CROP[n] ? CROP[n][1] : '50% 50%'}"></div>`;
+}
+function photoBg(n, c1, t, op = 1) {
+  $('bg').style.background = '#000';
+  $('bg').innerHTML = `<img src="img/${n}_bg.jpg" class="full" style="width:100%;height:100%;object-fit:cover;transform:scale(${1.15 + .03 * Math.sin(t * .4)});opacity:${op}"><div class="full" style="background:linear-gradient(90deg,${c1}99 0%,${c1}66 40%,${c1}dd 68%,${c1}f2 100%)"></div>
+    <div class="full" style="background-image:radial-gradient(rgba(255,255,255,.06) 1.5px,transparent 1.5px);background-size:44px 44px"></div>`;
+}
+function photoStack(ph, u, d, out, dir) {
+  let h = '';
+  if (ph[1]) h += card(ph[1], 300, 790, 400, 400, -6 * dir, u - .35, u, d, out);
+  if (ph[2]) h += card(ph[2], 930, 300, 360, 360, 5 * dir, u - .55, u, d, out);
+  h = card(ph[0], 620, 560, 760, 780, 0, u - .05, u, d, out, 10) + h;
+  return h;
+}
 function sClub(it, u, d) {
-  const [ic, nm, c1, acc, sub] = it.c, out = eIn((u - (d - .3)) / .3), t = it.start + u;
-  setBg(c1, '#0b0b10'); marquee(nm, t, .9);
-  const k = spring(u / .9), R = 250, dir = it.ci % 2 ? -1 : 1;
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out};transform:translateX(${out * -200 * dir}px)">`;
-  h += rings(1360, 540, R, 260, t, acc, .5);
-  h += `<div class="abs" style="left:${1360 - R}px;top:${540 - R}px;width:${2 * R}px;height:${2 * R}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,${acc}44,#0006 75%);border:5px solid ${acc};display:flex;align-items:center;justify-content:center;transform:scale(${k}) rotate(${(1 - k) * -50 * dir}deg);box-shadow:0 0 90px ${acc}55">${icon(ic, 240, '#fff', 3.5)}</div>`;
-  h += `<div class="abs" style="left:160px;width:860px;top:330px;text-align:right">
-    <div style="font:800 36px Heebo;color:${acc};direction:ltr;text-align:right;opacity:${clamp(u / .3)}">${String(it.ci + 1).padStart(2, '0')} / ${CLUBS.length}</div>
-    <div class="big" style="font-size:${nm.length > 8 ? 130 : 180}px;line-height:1.05;margin-top:10px;opacity:${clamp((u - .1) / .2)};transform:translateX(${(1 - eOut((u - .1) / .6)) * 140}px)">${nm}</div>
-    <div style="height:8px;border-radius:4px;background:${acc};width:${360 * eOut((u - .4) / .6)}px;margin:24px 0 0 auto"></div>
-    <div style="font:700 44px Heebo;color:#fffe;margin-top:20px;opacity:${clamp((u - .55) / .3)}">${sub}</div></div></div>`;
+  const [ic, nm, c1, acc, sub, ph] = it.c, out = eIn((u - (d - .3)) / .3), t = it.start + u, dir = it.ci % 2 ? -1 : 1;
+  photoBg(ph[0], c1, t); marquee(nm, t, .5);
+  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;transform:translateX(${out * -160 * dir}px)">`;
+  h += photoStack(ph, u, d, out, dir);
+  const ik = spring((u - .15) / .9);
+  h += `<div class="abs" style="left:1140px;width:660px;top:300px;text-align:right;opacity:${1 - out}">
+    <div style="display:flex;align-items:center;justify-content:flex-start;gap:22px">
+      <div style="width:104px;height:104px;border-radius:30px;background:${acc};display:flex;align-items:center;justify-content:center;transform:scale(${ik}) rotate(${(1 - ik) * -30}deg);box-shadow:0 14px 30px #0005">${icon(ic, 66, c1, 5)}</div>
+      <div style="font:800 40px Heebo;color:${acc};direction:ltr;opacity:${clamp(u / .3)}">${String(it.ci + 1).padStart(2, '0')} / ${CLUBS.length}</div></div>
+    <div class="big" style="font-size:${nm.length > 8 ? 104 : nm.length > 5 ? 130 : 160}px;line-height:1.1;margin-top:30px;opacity:${clamp((u - .1) / .2)};transform:translateX(${(1 - eOut((u - .1) / .6)) * -120}px);text-shadow:0 8px 30px #0006">${nm}</div>
+    <div style="height:8px;border-radius:4px;background:${acc};width:${300 * eOut((u - .4) / .6)}px;margin:26px 0 0 auto"></div>
+    <div style="font:700 44px/1.35 Heebo;color:#fff;margin-top:22px;opacity:${clamp((u - .55) / .3)};text-shadow:0 4px 20px #0008">${sub}</div></div></div>`;
   $('layer').innerHTML = h;
-  $('flash').style.opacity = .15 * (1 - clamp(u / .15));
+  $('flash').style.opacity = .12 * (1 - clamp(u / .15));
+}
+function sPhoto(it, u, d) {
+  const T = TH[it.th], out = eIn((u - (d - .35)) / .35), t = it.start + u;
+  photoBg(it.ph[0], T.c2, t); marquee(it.ttl, t, .5);
+  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px">` + photoStack(it.ph, u, d, out, 1);
+  h += `<div class="abs" style="left:1140px;width:680px;top:270px;text-align:right;opacity:${1 - out}">
+    <div style="display:inline-flex;align-items:center;gap:14px;padding:10px 26px 14px;border-radius:999px;background:${T.acc};color:${T.c2};font:800 36px Heebo;opacity:${clamp(u / .25)};transform:scale(${spring(u / .8)})">${icon(it.th, 36, T.c2, 6)} ${it.kick}</div>
+    <div class="big" style="font-size:${it.ttl.length > 8 ? 120 : 150}px;line-height:1.1;margin-top:30px;opacity:${clamp((u - .15) / .2)};transform:translateX(${(1 - eOut((u - .15) / .6)) * -120}px);text-shadow:0 8px 30px #0006">${it.ttl}</div>
+    <div style="height:8px;border-radius:4px;background:${T.acc};width:${300 * eOut((u - .45) / .6)}px;margin:26px 0 0 auto"></div>
+    <div style="font:700 46px/1.35 Heebo;margin-top:22px;opacity:${clamp((u - .6) / .3)};text-shadow:0 4px 20px #0008">${it.sub}</div></div></div>`;
+  let sx = 1810; it.st.forEach((w, i) => { const sw = w.length * 25 + 80; h += sticker(w, sx - sw / 2, 830 + (i % 2) * 44, i % 2 ? 4 : -4, u - 1.3 - i * .25, T.acc, i % 2 === 1, out).replace('class="word" style="', 'class="word" style="font-size:44px;'); sx -= sw + 26; });
+  $('layer').innerHTML = h;
+}
+function sWall(it, u, d) {
+  const T = TH[it.th], out = eIn((u - (d - .35)) / .35), t = it.start + u; setBg(T.c1, T.c2); marquee('שייכות', t, .8);
+  const P = [[400, 330, 500, 340, -7], [1520, 320, 500, 340, 6], [380, 790, 500, 340, 5], [1540, 790, 500, 340, -6], [960, 540, 760, 560, 0]];
+  const order = [1, 2, 3, 4, 0];
+  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out};transform:scale(${1 + u * .012})">`;
+  order.forEach((pi, j) => { const [x, y, mw, mh, r] = P[pi]; h += card(it.ph[pi], x + Math.sin(t * .6 + pi) * 6, y + Math.cos(t * .5 + pi) * 6, mw, mh, r, u - .1 - j * .3, u, d, 0, pi === 4 ? 12 : 8); });
+  h += sticker(it.txt, 960, 930, -2, u - 2, T.acc, false, out) + sticker('שכבה ז׳', 960, 150, 2, u - 1.7, T.acc, true, out);
+  $('layer').innerHTML = h + '</div>';
 }
 function sCyber(it, u, d) {
   const T = TH.g8, out = eIn((u - (d - .35)) / .35), t = it.start + u; setBg(T.c1, T.c2); marquee('סייבר', t, 1);
@@ -423,8 +463,8 @@ function drawChrome(it, u) {
   if (it.type === 'apple') { L.style.opacity = 0; tg.style.opacity = 0; return; }
   if (it.type === 'hello' || it.type === 'outro' || it.type === 'end') {
     const k = spring((u - (it.type === 'outro' ? .9 : it.type === 'end' ? .1 : .4)) / 1) * (it.type === 'end' ? 1.4 : 1);
-    L.style.cssText = `opacity:1;left:960px;top:${it.type === 'outro' ? 150 : it.type === 'end' ? 240 : 90}px;transform:translateX(-50%) scale(${k * 1.35});transform-origin:50% 0`;
-  } else L.style.cssText = 'opacity:.95;left:44px;top:36px;transform:none';
+    L.style.cssText = `opacity:1;left:960px;top:${it.type === 'outro' ? 60 : it.type === 'end' ? 200 : 110}px;transform:translateX(-50%) scale(${k * (it.type === 'outro' ? .8 : 1.1)});transform-origin:50% 0`;
+  } else L.style.cssText = 'opacity:.97;left:44px;top:36px;transform:scale(.7)';
   if (it.gi === undefined || it.type === 'title') { tg.style.opacity = 0; return; }
   const T = TH[it.th]; tg.style.opacity = 1;
   tg.innerHTML = `<span style="direction:ltr;display:inline-block;color:${T.acc};margin-left:12px">0${it.gi + 1}/3</span>${icon(it.th, 28, '#fff', 6)} ${T.name}`;
@@ -438,10 +478,11 @@ async function render(t) {
   ({ apple: () => sApple(u), hello: () => sHello(u, d), schedule: () => sSchedule(u, d), title: () => sTitle(it, u, d), statement: () => sStatement(it, u, d),
     clubgrid: () => sClubgrid(it, u, d), club: () => sClub(it, u, d), cyber: () => sCyber(it, u, d), finance: () => sFinance(it, u, d),
     venn: () => sVenn(it, u, d), museum: () => sMuseum(it, u, d), outro: () => sOutro(it, u, d), stats: () => sStats(it, u, d), day: () => sDay(it, u, d), belong: () => sBelong(it, u, d),
-    clubopen: () => sClubOpen(it, u, d), growth: () => sGrowth(it, u, d), door: () => sDoor(it, u, d), timeline: () => sTimeline(it, u, d), end: () => sEnd(it, u, d) })[it.type]();
+    clubopen: () => sClubOpen(it, u, d), growth: () => sGrowth(it, u, d), door: () => sDoor(it, u, d), timeline: () => sTimeline(it, u, d), end: () => sEnd(it, u, d), wall: () => sWall(it, u, d), photo: () => sPhoto(it, u, d) })[it.type]();
+  await Promise.all([...document.images].map(i => i.complete ? 0 : i.decode().catch(() => 0)));
   drawChrome(it, u);
 }
-window.ready = (async () => { await Promise.all(['400', '600', '700', '800', '900'].map(w => document.fonts.load(`${w} 40px Heebo`, 'אבגד abc 012'))); await document.fonts.ready; return true; })();
+window.ready = (async () => { await Promise.all(Object.keys(DIMS).flatMap(n => [n, n + '_bg']).map(n => { const im = new Image(); im.src = `img/${n}.jpg`; return im.decode().catch(() => 0); })); await Promise.all(['400', '600', '700', '800', '900'].map(w => document.fonts.load(`${w} 40px Heebo`, 'אבגד abc 012'))); await document.fonts.ready; return true; })();
 </script>
 </body>
 </html>

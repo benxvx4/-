@@ -6,30 +6,21 @@
 <script src="img/dims.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1920px;height:1080px;overflow:hidden;background:#111;font-family:Heebo,sans-serif;color:#fff}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#07090f;font-family:Heebo,sans-serif;color:#fff}
 .abs{position:absolute}
 .full{position:absolute;inset:0}
-.big{font-weight:900;white-space:nowrap}
-.big span{display:inline-block}
-.marq{position:absolute;left:0;white-space:nowrap;font-weight:900;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.08);font-size:260px;line-height:1}
-.word{position:absolute;padding:10px 30px 14px;border-radius:14px;font-size:56px;font-weight:900;white-space:nowrap}
-.pcard{position:absolute;border-radius:28px;overflow:hidden;border:8px solid #fff;box-shadow:0 30px 70px rgba(0,0,0,.45)}.pcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#grain{position:absolute;inset:-200px;opacity:.1;mix-blend-mode:overlay;pointer-events:none}
-#vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.4) 100%);pointer-events:none}
-#tag{position:absolute;right:48px;top:40px;padding:10px 24px 14px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);font-size:26px;font-weight:800;white-space:nowrap}
-#logo{position:absolute;left:44px;top:36px;padding:8px 14px;border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);transform-origin:0 0}#logo img{display:block;width:200px;height:auto}
-#logo b{display:block;font-size:34px;font-weight:900;letter-spacing:1px;line-height:1.1}
-#logo i{display:block;font-style:normal;font-size:17px;font-weight:700;opacity:.75}
+.ph{position:absolute;overflow:hidden;background:#111}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ln{display:block;overflow:hidden;padding:0 .08em .12em}
+.ln>span{display:inline-block}
+.kick{font:700 34px Heebo;letter-spacing:.5px;display:flex;align-items:center;gap:18px}
+.kick i{display:block;height:4px;width:70px;border-radius:2px}
+#grain{position:absolute;inset:-200px;opacity:.06;mix-blend-mode:overlay;pointer-events:none}
+#logo{position:absolute;left:48px;top:40px;padding:8px 14px;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3);transform-origin:0 0}#logo img{display:block;width:200px;height:auto}
 </style>
 </head>
 <body>
-<div class="full" id="bg"></div>
-<div class="full" id="marq"></div>
 <div class="full" id="layer"></div>
-<div id="tag"></div>
-<canvas id="conf" width="1920" height="1080" class="abs" style="left:0;top:0"></canvas>
-<div class="full" id="wipe"></div>
-<div id="vig"></div>
 <div id="logo"><img src="photos/logo/logo.png"></div>
 <canvas id="grain" width="512" height="512"></canvas>
 <div class="full" id="flash" style="background:#fff;opacity:0"></div>
@@ -39,65 +30,34 @@ const $ = id => document.getElementById(id);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, k) => a + (b - a) * k;
 const eOut = k => 1 - Math.pow(1 - clamp(k), 3);
+const eOut5 = k => 1 - Math.pow(1 - clamp(k), 5);
 const eIn = k => Math.pow(clamp(k), 3);
 const eIO = k => { k = clamp(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
-const spring = k => k <= 0 ? 0 : 1 - Math.exp(-6 * k) * Math.cos(10.5 * k);
-let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-// grain texture
 { const g = $('grain').getContext('2d'), d = g.createImageData(512, 512); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); $('grain').style.width = '2320px'; $('grain').style.height = '1480px'; }
 
-const ICONS = {
-  g7: '<path d="M14 58V8"/><path d="M14 10h34l-8 10 8 10H14"/>',
-  g8: '<path d="M32 6c10 8 14 20 12 34H20C18 26 22 14 32 6z"/><circle cx="32" cy="24" r="5"/><path d="M20 40l-8 10h12M44 40l8 10H40M27 46l5 12 5-12"/>',
-  g9: '<path d="M32 58S12 38 12 24a20 20 0 0140 0c0 14-20 34-20 34z"/><circle cx="32" cy="24" r="7"/>',
-  clock: '<circle cx="32" cy="32" r="26"/><path d="M32 16v16l10 8"/>',
-  cooking: '<path d="M18 40c-8 0-12-8-8-14 2-8 12-10 16-6 2-8 14-8 16 0 6-4 16 2 12 10 4 6-2 12-8 10"/><path d="M18 34v18h28V34M18 46h28"/>',
-  art: '<path d="M32 7C17 7 6 18 6 31c0 14 12 25 25 25 6 0 7-6 3-10-3-4 0-9 6-9h8c6 0 10-4 10-10C58 16 46 7 32 7z"/><circle cx="20" cy="27" r="3"/><circle cx="29" cy="17" r="3"/><circle cx="41" cy="18" r="3"/><circle cx="48" cy="27" r="3"/>',
-  dj: '<path d="M10 40v-8C10 19 20 9 32 9s22 10 22 23v8"/><rect x="6" y="36" width="12" height="18" rx="5"/><rect x="46" y="36" width="12" height="18" rx="5"/>',
-  fashion: '<path d="M32 19c0-4-4-6-4-10a4 4 0 018 0"/><path d="M32 19L6 40c-2 2-1 6 2 6h48c3 0 4-4 2-6z"/>',
-  soccer: '<circle cx="32" cy="32" r="27"/><path d="M32 21l10.5 7.6-4 12.4H25.5l-4-12.4z"/><path d="M32 21V5.5M42.5 28.6l14.6-4.8M38.5 41l9 12.4M25.5 41l-9 12.4M21.5 28.6L6.9 23.8"/>',
-  pilates: '<path d="M6 54h52"/><circle cx="19" cy="17" r="5"/><path d="M21 23l7 18 26 6M24 28l22-8"/>',
-  pingpong: '<circle cx="25" cy="25" r="16"/><path d="M36.5 36.5L52 52"/><circle cx="51" cy="13" r="5"/>',
-  zumba: '<circle cx="26" cy="10" r="5"/><path d="M24 17l-4 16M23 21l-12-6M22 23l14 2M20 33l-8 10 2 13M20 33l10 9 2 12"/><path d="M44 12v22"/><circle cx="40" cy="36" r="4"/><path d="M44 12l10-3v20"/><circle cx="50" cy="31" r="4"/>',
-  basketball: '<circle cx="32" cy="32" r="26"/><path d="M6 32h52M32 6v52M13 13c8 8 8 30 0 38M51 13c-8 8-8 30 0 38"/>',
-  mma: '<path d="M18 28c0-12 9-18 20-18 12 0 18 8 18 20 0 10-6 16-14 16H24c-6 0-10-4-10-10 0-6 4-8 4-8z"/><path d="M22 46v10h22V46M18 28c7 0 12 4 12 10"/>',
-  dance: '<circle cx="38" cy="10" r="5"/><path d="M35 17l-6 17M34 21l15-8M33 23l-15 4M29 34l9 11-2 13M29 34l-10 10-9-2"/>',
-  shield: '<path d="M32 6l22 8v16c0 14-10 24-22 28C20 54 10 44 10 30V14z"/><rect x="24" y="28" width="16" height="12" rx="2"/><path d="M27 28v-4a5 5 0 0110 0v4"/>',
-  lock: '<rect x="14" y="28" width="36" height="28" rx="5"/><path d="M22 28v-8a10 10 0 0120 0v8M32 38v8"/>',
-  network: '<circle cx="32" cy="12" r="6"/><circle cx="12" cy="50" r="6"/><circle cx="52" cy="50" r="6"/><path d="M32 18v12M32 30L14 45M32 30l18 15"/>',
-  code: '<path d="M22 18L8 32l14 14M42 18l14 14-14 14M36 12L28 52"/>',
-  bulb: '<path d="M24 44c0-6-8-10-8-20a16 16 0 0132 0c0 10-8 14-8 20zM24 50h16M27 56h10"/>',
-  wallet: '<rect x="8" y="16" width="48" height="36" rx="6"/><path d="M8 26h48M42 36h8"/><path d="M14 16l26-8 4 8"/>',
-  megaphone: '<path d="M10 26v12h8l22 12V14L18 26zM18 38l4 14h6l-3-14M48 24c3 2 3 14 0 16"/>',
-  civics: '<path d="M8 24L32 8l24 16zM10 56h44M12 50h40M16 28v20M26 28v20M38 28v20M48 28v20"/>',
-  chart: '<path d="M8 56h48"/><rect x="12" y="38" width="8" height="18"/><rect x="28" y="28" width="8" height="28"/><rect x="44" y="16" width="8" height="40"/>',
-  briefcase: '<rect x="8" y="20" width="48" height="32" rx="5"/><path d="M24 20v-6h16v6M8 34h48"/>',
-  scroll: '<path d="M16 10h30a6 6 0 016 6v36a6 6 0 01-6 6H18"/><path d="M16 10a6 6 0 00-6 6v4h12v-4a6 6 0 00-6-6zM22 20v32a6 6 0 01-12 0"/><path d="M28 22h16M28 30h16M28 38h10"/>',
-  heart: '<path d="M32 54S8 40 8 24a12 12 0 0124-4 12 12 0 0124 4c0 16-24 30-24 30z"/>',
-  bridge: '<path d="M4 44h56M10 44V30M54 44V30M4 30c10 0 18-14 28-14s18 14 28 14M20 44V24M32 44V16M44 44V24"/>',
-  door: '<path d="M14 58V8h28v50M42 14l10 4v36l-10 4"/><circle cx="36" cy="34" r="2"/>',
-};
-const icon = (k, size, col, sw = 4.5) => `<svg viewBox="0 0 64 64" width="${size}" height="${size}" style="display:inline-block;vertical-align:middle;overflow:visible" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
-
+// one palette for the whole film
+const ACC = '#ffc83d', INK = '#0a0f1c', NAVY = '#0d1a33';
 const TH = {
-  intro: { c1: '#141416', c2: '#0a0a0b', acc: '#d4ff3f' },
-  g7: { c1: '#3b2a8f', c2: '#241a5c', acc: '#fde68a', name: 'שכבה ז׳', tag: 'מחזקים את תחושת השייכות', short: 'ז׳' },
-  g8: { c1: '#0b3a5c', c2: '#06223a', acc: '#67e8f9', name: 'שכבה ח׳', tag: 'תמונת עתיד · המחר מתחיל היום', short: 'ח׳' },
-  g9: { c1: '#8a3b12', c2: '#5c260b', acc: '#fdba74', name: 'שכבה ט׳', tag: 'יוצאים מהמסגרת, מהפנים אל החוץ', short: 'ט׳' },
+  intro: {},
+  g7: { name: 'שכבה ז׳', tag: 'מחזקים את תחושת השייכות', num: '01', ph: 'ballgames06' },
+  g8: { name: 'שכבה ח׳', tag: 'תמונת עתיד: המחר מתחיל היום', num: '02', ph: 'cyber05' },
+  g9: { name: 'שכבה ט׳', tag: 'יוצאים מהמסגרת, מהפנים אל החוץ', num: '03', ph: 'museum03' },
 };
+// [name, sub, photos]
 const CLUBS = [
-  ['cooking', 'בישול', '#3f5f1c', '#fef08a', 'מבשלים, טועמים ונהנים ביחד', ['cooking02', 'cooking01', 'cooking06']],
-  ['art', 'אומנות', '#8f2d1d', '#fdba74', 'צבע, דמיון וביטוי אישי', ['art05', 'art01', 'art03']],
-  ['dj', 'D.J', '#2a1458', '#c4b5fd', 'מיקסים, ביטים ומוזיקה', ['dj01', 'dj03']],
-  ['fashion', 'עיצוב ואופנה', '#4a0f2c', '#f9a8d4', 'מרעיון על הנייר לבגד עם סטייל', ['fashion02', 'fashion05', 'fashion07']],
-  ['soccer', 'כדורגל', '#0f5132', '#d9f99d', 'משחק, צוות וביטחון עצמי', ['football02', 'football01']],
-  ['pilates', 'פילאטיס', '#155e63', '#a7f3e4', 'גמישות, כוח ושקט פנימי', ['pilates06', 'movement02', 'pilates05']],
-  ['pingpong', 'פינג פונג', '#1d3f8f', '#fecaca', 'ריכוז, מהירות והרבה כיף', ['pingpong01', 'pingpong02']],
-  ['zumba', 'זומבה', '#9d174d', '#fde68a', 'קצב, אנרגיה ותנועה', ['dance03', 'dance01']],
-  ['mma', 'MMA', '#1c1c1f', '#ef4444', 'משמעת, כבוד וכוח פנימי', ['mma03', 'mma02']],
-  ['dance', 'מחול', '#6b21a8', '#f5d0fe', 'תנועה, הבעה וביטוי עצמי', ['dance02', 'pilates02']],
+  ['בישול', 'מבשלים, טועמים ונהנים ביחד', ['cooking02', 'cooking01']],
+  ['אומנות', 'צבע, דמיון וביטוי אישי', ['art05', 'art04']],
+  ['D.J', 'מיקסים, ביטים ומוזיקה', ['dj01', 'dj03']],
+  ['עיצוב ואופנה', 'מרעיון על הנייר לבגד עם סטייל', ['fashion02', 'fashion05']],
+  ['כדורגל', 'משחק, צוות וביטחון עצמי', ['football02', 'football01']],
+  ['פילאטיס', 'גמישות, כוח ושקט פנימי', ['pilates06', 'pilates04']],
+  ['פינג פונג', 'ריכוז, מהירות והרבה כיף', ['pingpong01', 'pingpong02']],
+  ['זומבה', 'קצב, אנרגיה ותנועה', ['dance03', 'dance01']],
+  ['MMA', 'משמעת, כבוד וכוח פנימי', ['mma03', 'mma02']],
+  ['מחול', 'תנועה, הבעה וביטוי עצמי', ['dance02', 'pilates02']],
 ];
-const TRACKS = [['720', 'g8', '#d4ff3f'], ['גשרים', 'bridge', '#67e8f9'], ['גשרים פלוס', 'bridge', '#c4b5fd'], ['סייבר', 'shield', '#38bdf8'], ['מדעי המחשב', 'code', '#fdba74']];
+const TRACKS = ['720', 'גשרים', 'גשרים פלוס', 'סייבר', 'מדעי המחשב'];
+const FOCUS = { football01: '50% 30%', football02: '50% 28%', cooking02: '50% 55%', cooking01: '50% 60%', museum03: '50% 40%', ballgames04: '50% 40%' };
 
 const BEAT = 60 / 122;
 const items = []; let T = 0; const sfx = [];
@@ -108,387 +68,276 @@ add({ type: 'hello', th: 'intro' }, 11);
 add({ type: 'schedule', th: 'intro' }, 8);
 add({ type: 'day', th: 'intro' }, 12);
 add({ type: 'title', th: 'g7', gi: 0 }, 7);
-add({ type: 'wall', th: 'g7', gi: 0, ph: ['ballgames06', 'ballgames04', 'art04', 'ballgames01', 'cooking09'], txt: 'כל אחד שייך' }, 13);
+add({ type: 'wall', th: 'g7', gi: 0, ph: ['ballgames01', 'cooking09', 'art04', 'ballgames04', 'ballgames08'], txt: 'כל אחד שייך' }, 13);
 add({ type: 'clubopen', th: 'g7', gi: 0 }, 7);
 CLUBS.forEach((c, i) => add({ type: 'club', th: 'g7', gi: 0, c, ci: i }, 6.5));
 add({ type: 'title', th: 'g8', gi: 1 }, 7);
-add({ type: 'photo', th: 'g8', gi: 1, ph: ['finance03', 'finance01'], kick: 'שכבה ח׳', ttl: 'חינוך פיננסי', sub: 'לומדים לנהל כסף ולתכנן קדימה', st: ['תקציב', 'חיסכון', 'השקעה'] }, 9);
+add({ type: 'photo', th: 'g8', gi: 1, ph: ['finance03', 'finance01'], ttl: 'חינוך פיננסי', sub: 'לומדים לנהל כסף ולתכנן קדימה', st: ['תקציב', 'חיסכון', 'השקעה'] }, 9);
 add({ type: 'finance', th: 'g8', gi: 1 }, 11);
-add({ type: 'photo', th: 'g8', gi: 1, ph: ['cyber05', 'cyber06', 'cyber01'], kick: 'שכבה ח׳', ttl: 'סייבר', sub: 'כותבים את העתיד, ביחד', st: ['קוד', 'אבטחת מידע', 'חשיבה לוגית'] }, 9);
+add({ type: 'photo', th: 'g8', gi: 1, ph: ['cyber06', 'cyber01'], ttl: 'סייבר', sub: 'כותבים את העתיד, ביחד', st: ['קוד', 'אבטחת מידע', 'חשיבה לוגית'] }, 9);
 add({ type: 'cyber', th: 'g8', gi: 1 }, 9);
 add({ type: 'title', th: 'g9', gi: 2 }, 7);
 add({ type: 'door', th: 'g9', gi: 2 }, 9);
-add({ type: 'photo', th: 'g9', gi: 2, ph: ['museum06', 'museum03', 'museum01'], kick: 'שכבה ט׳', ttl: 'מוזיאון אנו', sub: 'סיפור של עם, זהות ותרבות', st: ['זהות', 'עם', 'תרבות'] }, 11);
+add({ type: 'photo', th: 'g9', gi: 2, ph: ['museum06', 'museum01'], ttl: 'מוזיאון אנו', sub: 'סיפור של עם, זהות ותרבות', st: ['זהות', 'עם', 'תרבות'] }, 11);
 add({ type: 'museum', th: 'g9', gi: 2 }, 13);
 add({ type: 'outro', th: 'intro' }, 18);
 add({ type: 'end', th: 'intro' }, 10);
 const TOTAL = T;
+const PD = [2.5, 3.3, 3.95, 4.85, 5.6];
+const CYW = [['קוד', 'code'], ['הצפנה', 'lock'], ['רשתות', 'net'], ['חשיבה לוגית', 'bulb']];
 for (const it of items) {
   if (['title', 'outro', 'hello', 'schedule', 'day', 'wall', 'clubopen', 'photo', 'finance', 'cyber', 'door', 'museum', 'end'].includes(it.type)) sfx.push({ t: it.start, k: 'whoosh' });
-  if (it.type === 'club') { sfx.push({ t: it.start, k: 'swish' }); sfx.push({ t: it.start + .35, k: 'pop' }); }
-  if (it.type === 'statement') it.lines.forEach((l, i) => sfx.push({ t: it.start + .25 + i * .8, k: 'tick' }));
+  if (it.type === 'club') sfx.push({ t: it.start, k: 'swish' });
+  if (it.type === 'cyber') CYW.forEach((w, i) => sfx.push({ t: it.start + .15 + i * 1.05, k: 'tick' }));
 }
 APPLE.forEach(([w, b]) => sfx.push({ t: b * BEAT, k: 'tick' }));
-[2.5, 3.3, 3.95, 4.85, 5.6].forEach(x => sfx.push({ t: items.find(y => y.type === 'outro').start + x, k: 'pop' }));
-sfx.push({ t: items.find(x => x.type === 'outro').start + 6.2, k: 'confetti' });
 const OUTRO_I = items.find(x => x.type === 'outro');
-window.TIMING = { scenes: items.map(x => [x.type + (x.c ? ':' + x.c[1] : x.ttl ? ':' + x.ttl : x.th ? ':' + x.th : ''), +x.start.toFixed(2), +x.dur.toFixed(2)]), total: TOTAL, sfx, apple: 16, drop: items[1].start, outro: OUTRO_I.start };
+PD.forEach(x => sfx.push({ t: OUTRO_I.start + x, k: 'pop' }));
+window.TIMING = { scenes: items.map(x => [x.type + (x.c ? ':' + x.c[0] : x.ttl ? ':' + x.ttl : x.th ? ':' + x.th : ''), +x.start.toFixed(2), +x.dur.toFixed(2)]), total: TOTAL, sfx, apple: 16, drop: items[1].start, outro: OUTRO_I.start };
 
-// ---------- helpers ----------
-function bounceText(txt, u, a0, step, color = '#fff', dy = 140) {
-  return [...txt].map((ch, i) => { if (ch === ' ') return '<span style="width:.28em"></span>';
-    const k = spring((u - a0 - i * step) / .8); return `<span style="opacity:${clamp((u - a0 - i * step) / .08)};transform:translateY(${(1 - k) * dy}px) scale(${.4 + .6 * k});color:${color}">${ch}</span>`; }).join('');
+// ---------- building blocks ----------
+const isPortrait = n => DIMS[n][0] / DIMS[n][1] < 1;
+// photo panel with slow push-in; reveal = 0..1 wipe from the right edge
+function ph(n, x, y, w, h, k, opt = {}) {
+  const { reveal = 1, op = 1, dim = 0, from = 'r', z0 = 1.04, z1 = 1.14, dx = 0 } = opt;
+  const r = eOut5(reveal), clip = from === 'r' ? `inset(0 0 0 ${(1 - r) * 100}%)` : from === 'l' ? `inset(0 ${(1 - r) * 100}% 0 0)` : from === 'b' ? `inset(${(1 - r) * 100}% 0 0 0)` : 'none';
+  return `<div class="ph" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;clip-path:${clip};opacity:${op}"><img src="img/${n}.jpg" style="object-position:${FOCUS[n] || '50% 50%'};transform:scale(${lerp(z0, z1, clamp(k))}) translateX(${dx * k}px)">${dim ? `<div class="full" style="background:rgba(5,8,16,${dim})"></div>` : ''}</div>`;
 }
-function bounceWords(txt, u, a0, step, colorFn) {
-  return txt.split(' ').map((w, i) => { const k = spring((u - a0 - i * step) / .85);
-    return `<span style="margin-left:.25em;opacity:${clamp((u - a0 - i * step) / .1)};transform:translateY(${(1 - k) * 100}px) rotate(${(1 - k) * (i % 2 ? 10 : -10)}deg) scale(${.5 + .5 * k});color:${colorFn ? colorFn(i) : '#fff'}">${w}</span>`; }).join('');
+// a line of text that rises out of a mask
+function rise(txt, u, a0, style = '', dur = .7) {
+  const k = eOut5((u - a0) / dur);
+  return `<div class="ln" style="${style}"><span style="transform:translateY(${(1 - k) * 110}%);opacity:${clamp((u - a0) / .15)}">${txt}</span></div>`;
 }
-function sticker(txt, x, y, rot, a, acc, dark, out = 0) {
-  const s = spring(a / .9) * (1 - out);
-  return `<div class="word" style="left:${x}px;top:${y}px;background:${dark ? '#111' : acc};color:${dark ? acc : '#111'};box-shadow:8px 8px 0 ${dark ? acc : '#111'};opacity:${clamp(a / .1) * (1 - out)};transform:translate(-50%,-50%) rotate(${rot + (1 - eOut(a / .5)) * 16}deg) scale(${s})">${txt}</div>`;
+// same, word by word, on one baseline
+function riseWords(txt, u, a0, step, style = '', hi = -1) {
+  return `<div style="${style};display:flex;flex-wrap:wrap;gap:0 .26em">${txt.split(' ').map((w, i) => { const k = eOut5((u - a0 - i * step) / .7);
+    return `<span class="ln" style="padding:0 0 .12em"><span style="transform:translateY(${(1 - k) * 110}%);opacity:${clamp((u - a0 - i * step) / .15)};${i === hi ? `color:${ACC}` : ''}">${w}</span></span>`; }).join('')}</div>`;
 }
-function marquee(text, t, op) {
-  if (!op) { $('marq').innerHTML = ''; return; }
-  const row = (y, dir, sp) => `<div class="marq" style="top:${y}px;transform:translateX(${((t * sp * dir) % 1600) - 800}px);opacity:${op}">${(text + ' • ').repeat(7)}</div>`;
-  $('marq').innerHTML = row(30, 1, 60) + row(790, -1, 45);
-}
-function setBg(c1, c2) {
-  $('bg').style.background = `linear-gradient(180deg,${c1} 35%,${c2} 100%)`;
-  $('bg').innerHTML = `<div class="full" style="background-image:radial-gradient(rgba(255,255,255,.06) 1.5px,transparent 1.5px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)"></div>`;
-}
-function rings(cx, cy, r0, spread, t, col, op = .45, n = 2) {
-  let h = ''; for (let r = 0; r < n; r++) { const ph = ((t * .45 + r / n) % 1); const R = r0 + ph * spread;
-    h += `<div class="abs" style="left:${cx - R}px;top:${cy - R}px;width:${2 * R}px;height:${2 * R}px;border-radius:50%;border:3px solid ${col};opacity:${(1 - ph) * op}"></div>`; }
-  return h;
-}
+const bar = (u, a0, w = 120, align = 'right') => `<div style="height:6px;border-radius:3px;background:${ACC};width:${w * eOut((u - a0) / .6)}px;margin-${align === 'right' ? 'left' : 'right'}:auto"></div>`;
+const kicker = (txt, u, a0) => `<div class="kick" style="color:${ACC};opacity:${clamp((u - a0) / .3)}"><i style="background:${ACC};width:${70 * eOut((u - a0) / .6)}px"></i>${txt}</div>`;
+const shade = (css) => `<div class="full" style="background:${css}"></div>`;
+const wrap = (h, out = 0) => `<div class="full" style="opacity:${1 - out}">${h}</div>`;
 
 // ---------- scenes ----------
-function sStats(it, u, d) {
-  setBg('#141416', '#0a0a0b'); const acc = TH.intro.acc, out = eIn((u - (d - .35)) / .35); marquee('חטיבת הנעורים', it.start + u, .8);
-  const S = [['3', 'שכבות', 'g7'], ['11', 'חוגים לבחירה', 'art'], ['5', 'מגמות עתיד', 'g8']];
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
-  S.forEach(([num, lbl, ic], i) => { const a = u - .2 - i * .3, k = spring(a / 1), x = 1460 - i * 500, v = Math.round(+num * eOut((a - .1) / 1));
-    h += `<div class="abs" style="left:${x - 210}px;top:290px;width:420px;height:500px;border-radius:40px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);text-align:center;opacity:${clamp(a / .15)};transform:translateY(${(1 - k) * 120}px)">
-      <div style="margin-top:56px">${icon(ic, 84, acc)}</div><div style="font:900 200px/1 Heebo;margin-top:14px;direction:ltr">${v}</div>
-      <div style="font:800 48px Heebo;color:${acc};margin-top:18px">${lbl}</div></div>`; });
-  $('layer').innerHTML = h + '</div>';
-}
-function sDay(it, u, d) {
-  setBg('#1a1d3a', '#0e1024'); const acc = '#d4ff3f', out = eIn((u - (d - .35)) / .35); marquee('סדר יום חדש', it.start + u, .8);
-  const P = [['book', 'לומדים', '#67e8f9'], ['soccer', 'זזים', '#d9f99d'], ['art', 'יוצרים', '#fdba74'], ['heart', 'מתחברים', '#f9a8d4']];
-  ICONS.book = ICONS.book || '<path d="M32 14C24 8 14 8 8 10v40c6-2 16-2 24 4 8-6 18-6 24-4V10c-6-2-16-2-24 4zM32 14v40"/>';
-  const pk = eIO((u - .3) / 2);
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
-  h += `<div class="abs big" style="left:0;width:1920px;top:130px;text-align:center;font-size:84px">${bounceText('יום אחד. הכול בו.', u, .1, .04)}</div>`;
-  h += `<svg class="abs" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px"><line x1="1680" y1="560" x2="240" y2="560" stroke="rgba(255,255,255,.15)" stroke-width="8" stroke-linecap="round"/><line x1="1680" y1="560" x2="${1680 - 1440 * pk}" y2="560" stroke="${acc}" stroke-width="8" stroke-linecap="round"/></svg>`;
-  P.forEach(([ic, lbl, col], i) => { const x = 1500 - i * 360, a = u - .6 - i * .5, k = spring(a / .9);
-    h += `<div class="abs" style="left:${x - 110}px;top:450px;width:220px;height:220px;border-radius:50%;background:#14172e;border:5px solid ${col};display:flex;align-items:center;justify-content:center;transform:scale(${k});box-shadow:0 0 50px ${col}44">${icon(ic, 110, '#fff')}</div>
-      <div class="abs big" style="left:${x - 200}px;width:400px;top:710px;text-align:center;font-size:64px;color:${col};opacity:${clamp(a / .2)}">${lbl}</div>`; });
-  $('layer').innerHTML = h + '</div>';
-}
-function sBelong(it, u, d) {
-  const T = TH.g7, out = eIn((u - (d - .35)) / .35), t = it.start + u; setBg(T.c1, T.c2); marquee('שייכות', t, .9);
-  const n = 12, R = 300, cx = 960, cy = 560, gather = eIO((u - .3) / 1.6);
-  seed = 5; const pts = Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2; return [cx + Math.cos(a) * R, cy + Math.sin(a) * R, 200 + rnd() * 1520, 150 + rnd() * 780]; });
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}"><svg class="abs" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px">`;
-  const P = pts.map(([x, y, sx, sy]) => [lerp(sx, x, gather), lerp(sy, y, gather)]);
-  const lk = eOut((u - 1.8) / 1);
-  P.forEach(([x, y], i) => { const [x2, y2] = P[(i + 1) % n], [x3, y3] = P[(i + 4) % n];
-    h += `<line x1="${x}" y1="${y}" x2="${lerp(x, x2, lk)}" y2="${lerp(y, y2, lk)}" stroke="${T.acc}" stroke-width="4" opacity=".8"/><line x1="${x}" y1="${y}" x2="${lerp(x, x3, lk)}" y2="${lerp(y, y3, lk)}" stroke="${T.acc}" stroke-width="2" opacity=".35"/>`; });
-  h += '</svg>';
-  P.forEach(([x, y], i) => { h += `<div class="abs" style="left:${x - 42}px;top:${y - 42}px;width:84px;height:84px;border-radius:50%;background:${i % 3 ? '#fff' : T.acc};display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.3);transform:translateY(${Math.sin(t * 2 + i) * 5}px)"><svg viewBox="0 0 64 64" width="56" height="56" fill="${T.c1}"><circle cx="32" cy="22" r="11"/><path d="M12 56c0-12 9-20 20-20s20 8 20 20z"/></svg></div>`; });
-  const hk = spring((u - 2.4) / 1);
-  h += `<div class="abs" style="left:${cx - 110}px;top:${cy - 110}px;width:220px;height:220px;display:flex;align-items:center;justify-content:center;transform:scale(${hk})">${icon('heart', 190, T.acc, 4)}</div>`;
-  h += sticker('כל אחד שייך', 960, 130, -2, u - 2.8, T.acc, false, out);
-  $('layer').innerHTML = h + '</div>';
-}
-function sClubOpen(it, u, d) {
-  const T = TH.g7, out = eIn((u - (d - .35)) / .35); setBg(T.c1, T.c2); marquee('חוגים', it.start + u, 1);
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
-  CLUBS.forEach(([ic, nm, c1, acc], i) => { const a = u - .1 - i * .07, k = spring(a / .8), ang = i / CLUBS.length * Math.PI * 2 + u * .3, R = 380 + Math.sin(u * 2 + i) * 10;
-    h += `<div class="abs" style="left:${960 + Math.cos(ang) * R * 1.35 - 60}px;top:${540 + Math.sin(ang) * R - 60}px;width:120px;height:120px;border-radius:32px;background:${c1};border:3px solid ${acc};display:flex;align-items:center;justify-content:center;transform:scale(${k});opacity:${clamp(a / .15)}">${icon(ic, 70, '#fff', 4)}</div>`; });
-  h += `<div class="abs big" style="left:0;width:1920px;top:380px;text-align:center;font-size:200px;line-height:1;direction:ltr">${Math.round(CLUBS.length * eOut((u - .3) / 1.2))}</div>
-    <div class="abs big" style="left:0;width:1920px;top:600px;text-align:center;font-size:84px;color:${T.acc}">${bounceText('חוגים לבחירה', u, .9, .05, T.acc)}</div>`;
-  $('layer').innerHTML = h + '</div>';
-}
-function sGrowth(it, u, d) {
-  const T = TH.g8, out = eIn((u - (d - .35)) / .35); setBg(T.c1, T.c2); marquee('חינוך פיננסי', it.start + u, 1);
-  const vals = [.22, .3, .27, .42, .5, .46, .64, .78, .92], X0 = 300, W = 1320, H = 560, base = 880;
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
-  h += `<div class="abs big" style="left:0;width:1920px;top:120px;text-align:center;font-size:84px">${bounceWords('לומדים לתכנן קדימה', u, .1, .15, i => i === 1 ? T.acc : '#fff')}</div>`;
-  h += `<div class="abs" style="left:${X0 - 30}px;top:${base}px;width:${W + 60}px;height:4px;background:#fff6"></div>`;
-  const bw = W / vals.length;
-  vals.forEach((v, i) => { const g = eOut((u - .5 - i * .12) / .7), bh = v * H * g;
-    h += `<div class="abs" style="left:${X0 + i * bw + 14}px;top:${base - bh}px;width:${bw - 28}px;height:${bh}px;border-radius:14px 14px 0 0;background:linear-gradient(180deg,${T.acc},${T.acc}33)"></div>`; });
-  const pts = vals.map((v, i) => `${X0 + i * bw + bw / 2},${base - v * H - 36}`).join(' ');
-  h += `<svg class="abs" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px"><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1700" stroke-dashoffset="${1700 * (1 - eIO((u - 1.4) / 1.4))}"/></svg>`;
-  h += sticker('תקציב', 400, 360, -4, u - 2.2, T.acc, false, out) + sticker('חיסכון', 760, 320, 3, u - 2.5, T.acc, true, out) + sticker('השקעה', 1140, 330, -3, u - 2.8, T.acc, false, out);
-  $('layer').innerHTML = h + '</div>';
-}
-function sDoor(it, u, d) {
-  const T = TH.g9, out = eIn((u - (d - .35)) / .35); setBg(T.c1, T.c2); marquee('מהפנים אל החוץ', it.start + u, .9);
-  const op = eIO((u - .6) / 1.2), light = clamp((u - .8) / 1);
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out};perspective:1600px">`;
-  h += `<div class="abs" style="left:760px;top:220px;width:400px;height:640px;border-radius:12px;background:radial-gradient(ellipse at 50% 60%,#fff8dc,${T.acc} 55%,#fff0 100%);opacity:${light};box-shadow:0 0 ${200 * light}px ${T.acc}"></div>`;
-  h += `<div class="abs" style="left:740px;top:200px;width:440px;height:680px;border:14px solid #fff;border-bottom:none;border-radius:14px 14px 0 0"></div>`;
-  h += `<div class="abs" style="left:754px;top:214px;width:412px;height:666px;background:linear-gradient(90deg,#5c260b,#7a3410);border-radius:6px;transform-origin:0 50%;transform:rotateY(${-op * 78}deg);box-shadow:inset 0 0 0 8px #0003"><div style="position:absolute;right:40px;top:330px;width:26px;height:26px;border-radius:50%;background:${T.acc}"></div></div>`;
-  for (let i = 0; i < 14; i++) { seed = 100 + i; const a = rnd() * Math.PI * 2, sp = 150 + rnd() * 450, f = ((u * .5 + rnd()) % 1) * light;
-    h += `<div class="abs" style="left:${960 + Math.cos(a) * sp * f * 1.6}px;top:${540 + Math.sin(a) * sp * f * 1.3}px;width:10px;height:10px;border-radius:50%;background:#fff;opacity:${(1 - f) * light}"></div>`; }
-  h += `<div class="abs big" style="left:0;width:1920px;top:920px;text-align:center;font-size:76px">${bounceWords('יוצאים מהמסגרת', u, 1.6, .18, i => i ? T.acc : '#fff')}</div>`;
-  $('layer').innerHTML = h + '</div>';
-}
-function sTimeline(it, u, d) {
-  const T = TH.g9, out = eIn((u - (d - .35)) / .35); setBg(T.c1, T.c2); marquee('ט׳', it.start + u, .9);
-  const P = [['scroll', 'עבר', 'לומדים מה היה'], ['civics', 'הווה', 'מבינים איך זה עובד'], ['g8', 'עתיד', 'משפיעים על מה שיהיה']], xs = [1440, 960, 480], y = 520, pk = eIO((u - .2) / 1.8);
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
-  h += `<div class="abs big" style="left:0;width:1920px;top:150px;text-align:center;font-size:76px;opacity:${clamp(u / .3)}">היסטוריה <span style="color:${T.acc}">+</span> אזרחות</div>`;
-  h += `<svg class="abs" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px"><line x1="1700" y1="${y}" x2="${1700 - 1480 * pk}" y2="${y}" stroke="${T.acc}" stroke-width="6" stroke-linecap="round"/></svg>`;
-  P.forEach(([ic, t1, t2], i) => { const a = u - .5 - i * .6, k = spring(a / .9);
-    h += `<div class="abs" style="left:${xs[i] - 100}px;top:${y - 100}px;width:200px;height:200px;border-radius:50%;background:${T.c1};border:5px solid ${T.acc};display:flex;align-items:center;justify-content:center;transform:scale(${k})">${icon(ic, 100, '#fff')}</div>
-      <div class="abs big" style="left:${xs[i] - 250}px;width:500px;top:${y + 130}px;text-align:center;font-size:76px;opacity:${clamp(a / .2)}">${t1}</div>
-      <div class="abs" style="left:${xs[i] - 250}px;width:500px;top:${y + 230}px;text-align:center;font:700 36px Heebo;color:${T.acc};opacity:${clamp((a - .2) / .3)}">${t2}</div>`; });
-  $('layer').innerHTML = h + '</div>';
-}
-function sEnd(it, u, d) {
-  setBg('#141416', '#0a0a0b'); const acc = TH.intro.acc; $('bg').innerHTML += mosaic(u + 40, clamp(u / .6), '#0a0a0b', .64, 1 + u * .02);
-  let h = rings(960, 470, 200, 500, u, acc, .3, 3);
-  h += `<div class="abs big" style="left:0;width:1920px;top:560px;text-align:center;font-size:130px;line-height:1">${bounceText('חטיבת הנעורים', u, .5, .05)}</div>
-    <div class="abs big" style="left:0;width:1920px;top:730px;text-align:center;font-size:54px;color:${acc}">${bounceWords('כאן כל תלמיד מוצא את הדרך שלו', u, 1.2, .12, () => acc)}</div>`;
-  $('layer').innerHTML = h;
-  $('fade').style.opacity = eIn((u - (d - 1)) / 1);
-}
 function sApple(u) {
-  $('bg').style.background = 'radial-gradient(ellipse at 50% 40%,#fff 0%,#f5f5f7 60%,#ebebf0 100%)'; $('bg').innerHTML = '';
-  $('vig').style.opacity = 0; $('grain').style.opacity = .04;
-  const bt = u / BEAT; let h = '';
+  const bt = u / BEAT; let h = shade(`radial-gradient(ellipse at 50% 45%,#141a2b 0%,${INK} 70%)`);
   for (const [w, b0, len] of APPLE) {
     const a = (bt - b0) * BEAT, d = len * BEAT; if (a < -.05 || a > d) continue;
     const last = w === 'הנעורים?';
-    const kin = eOut(a / .38), kout = last ? eIn((a - (d - .45)) / .45) : eIn((a - (d - .16)) / .16);
-    const sc = (last ? lerp(1.18, 1, kin) + a * .015 : lerp(1.22, 1, kin)) * (1 - kout * .06);
-    const fill = last ? 'background:linear-gradient(90deg,#f97316,#db2777 45%,#6d28d9);-webkit-background-clip:text;background-clip:text;color:transparent;' : 'color:#1d1d1f;';
-    h += `<div class="abs big" style="left:0;width:1920px;top:${last ? 400 : 420}px;text-align:center;font-size:${last ? 220 : 190}px;line-height:1.15;letter-spacing:-4px;${fill}opacity:${kin * (1 - kout)};filter:blur(${(1 - kin) * 18 + kout * 12}px);transform:scale(${sc})">${w}</div>`;
+    const kin = eOut(a / .4), kout = last ? eIn((a - (d - .45)) / .45) : eIn((a - (d - .16)) / .16);
+    const sc = (last ? lerp(1.14, 1, kin) + a * .012 : lerp(1.18, 1, kin)) * (1 - kout * .05);
+    const fill = last ? `background:linear-gradient(90deg,#fff 0%,${ACC} 100%);-webkit-background-clip:text;background-clip:text;color:transparent;` : 'color:#fff;';
+    h += `<div class="abs" style="left:0;width:1920px;top:400px;text-align:center;font:900 ${last ? 230 : 200}px/1.15 Heebo;letter-spacing:-4px;${fill}opacity:${kin * (1 - kout)};filter:blur(${(1 - kin) * 16 + kout * 12}px);transform:scale(${sc})">${w}</div>`;
   }
-  h += `<div class="abs" style="left:760px;top:760px;width:400px;height:2px;background:rgba(0,0,0,.08)"><div style="height:100%;width:${clamp(bt / 15) * 100}%;background:rgba(0,0,0,.45);margin-left:auto"></div></div>`;
   $('layer').innerHTML = h;
 }
-const MOS = Object.keys(DIMS);
-function mosaic(t, op, tint = '#0a0a0b', alpha = .78, zoom = 1) {
-  const cw = 330, ch = 250, cols = 7; let h = `<div class="full" style="overflow:hidden;opacity:${op}"><div class="full" style="transform:scale(${zoom}) rotate(-4deg)">`;
-  for (let c = 0; c < cols; c++) { const dir = c % 2 ? 1 : -1, off = ((t * 38 * dir) % (ch + 16) + (ch + 16)) % (ch + 16);
-    for (let r = -1; r < 6; r++) { const n = MOS[((c * 7 + r + 7) * 11) % MOS.length];
-      h += `<div class="abs" style="left:${-170 + c * (cw + 16)}px;top:${-140 + r * (ch + 16) + off}px;width:${cw}px;height:${ch}px;border-radius:18px;overflow:hidden"><img src="img/${n}_sm.jpg" style="width:100%;height:100%;object-fit:cover"></div>`; } }
-  return h + `</div><div class="full" style="background:radial-gradient(ellipse at center,${tint}${Math.round(alpha * 255).toString(16)} 0%,${tint}e0 100%)"></div></div>`;
-}
+const HELLO = ['ballgames06', 'cooking09', 'pilates04', 'museum03', 'art05', 'cyber05'];
 function sHello(u, d) {
-  setBg('#141416', '#0a0a0b'); const T = TH.intro, out = eIn((u - (d - .4)) / .4);
-  $('flash').style.opacity = .85 * (1 - clamp(u / .25));
-  $('bg').innerHTML += mosaic(u, clamp(u / .4), '#0a0a0b', .58, 1.15 - u * .02);
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out};transform:scale(${1 + out * .2})">` + rings(960, 540, 260, 520, u, T.acc, .3, 3);
-  h += `<div class="abs big" style="left:0;width:1920px;top:420px;text-align:center;font-size:210px;line-height:1">${bounceText('חטיבת הנעורים', u, .5, .06)}</div>`;
-  h += `<div class="abs big" style="left:0;width:1920px;top:690px;text-align:center;font-size:60px;color:${T.acc}">${bounceWords('שלוש שכבות. דרך אחת.', u, 1.4, .14, () => T.acc)}</div>`;
-  h += '</div>';
-  $('layer').innerHTML = h;
+  const out = eIn((u - (d - .3)) / .3), i = Math.min(HELLO.length - 1, Math.floor(u / (BEAT * 2))), lu = u - i * BEAT * 2;
+  let h = ph(HELLO[i], 0, 0, 1920, 1080, lu / (BEAT * 2), { z0: 1.08, z1: 1.16 });
+  h += shade('linear-gradient(180deg,rgba(7,9,15,.35) 0%,rgba(7,9,15,.55) 50%,rgba(7,9,15,.85) 100%)');
+  h += `<div class="abs" style="left:0;width:1920px;top:430px;text-align:center">
+    ${rise('חטיבת הנעורים', u, .25, 'font:900 190px/1.05 Heebo;letter-spacing:-3px', .9)}
+    <div style="margin:26px auto 0;width:${160 * eOut((u - .9) / .6)}px;height:6px;border-radius:3px;background:${ACC}"></div>
+    ${rise('שלוש שכבות. דרך אחת.', u, 1.1, `font:700 56px Heebo;color:#fff;margin-top:22px`)}</div>`;
+  $('layer').innerHTML = wrap(h, out);
+  $('flash').style.opacity = .7 * (1 - clamp(u / .3));
 }
 function sSchedule(u, d) {
-  setBg('#1a1d3a', '#0e1024'); const acc = '#d4ff3f', out = eIn((u - (d - .35)) / .35);
-  const ck = spring(u / 1.1), R = 270; let ticks = '';
-  for (let i = 0; i < 12; i++) { const a2 = i * Math.PI / 6, on = clamp((u - .3 - i * .05) / .2);
-    ticks += `<line x1="${Math.sin(a2) * (R - 40)}" y1="${-Math.cos(a2) * (R - 40)}" x2="${Math.sin(a2) * (R - (i % 3 ? 62 : 86))}" y2="${-Math.cos(a2) * (R - (i % 3 ? 62 : 86))}" stroke="${i % 3 ? '#fff8' : acc}" stroke-width="${i % 3 ? 6 : 10}" stroke-linecap="round" opacity="${on}"/>`; }
-  const hA = u * 40 * Math.PI / 180, mA = u * 260 * Math.PI / 180;
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">` + rings(960, 440, R, 260, u, acc, .35);
-  h += `<svg class="abs" viewBox="${-R} ${-R} ${2 * R} ${2 * R}" style="left:${960 - R}px;top:${440 - R}px;width:${2 * R}px;height:${2 * R}px;transform:scale(${ck})">
-    <circle r="${R - 10}" fill="rgba(255,255,255,.05)" stroke="#fff" stroke-width="6"/>${ticks}
-    <line x1="0" y1="0" x2="${Math.sin(hA) * 120}" y2="${-Math.cos(hA) * 120}" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
-    <line x1="0" y1="0" x2="${Math.sin(mA) * 185}" y2="${-Math.cos(mA) * 185}" stroke="${acc}" stroke-width="8" stroke-linecap="round"/><circle r="16" fill="${acc}"/></svg>`;
-  h += `<div class="abs big" style="left:0;width:1920px;top:800px;text-align:center;font-size:120px;line-height:1">${bounceText('סדר יום חדש', u, .8, .05)}</div></div>`;
+  let h = ph('ballgames01', 0, 0, 1920, 1080, u / d, { reveal: u / .7, z0: 1.12, z1: 1.04 });
+  h += shade('linear-gradient(270deg,rgba(7,9,15,.88) 0%,rgba(7,9,15,.6) 45%,rgba(7,9,15,.1) 100%)');
+  h += `<div class="abs" style="right:140px;top:360px;text-align:right">${kicker('השנה בחטיבה', u, .3)}
+    ${rise('סדר יום', u, .45, 'font:900 200px/1 Heebo;margin-top:24px;letter-spacing:-3px')}
+    ${rise(`<span style="color:${ACC}">חדש</span>`, u, .65, 'font:900 200px/1 Heebo;letter-spacing:-3px')}</div>`;
+  $('layer').innerHTML = h;
+}
+function sDay(it, u, d) {
+  const P = [['לומדים', 'finance04'], ['זזים', 'ballgames04'], ['יוצרים', 'art03'], ['מתחברים', 'museum02']];
+  const W = 1920 / 4; let h = shade(INK);
+  P.forEach(([lbl, n], i) => { const a = u - .15 - i * .38, x = 1920 - (i + 1) * W;
+    h += ph(n, x + 4, 0, W - 8, 1080, u / d, { reveal: a / .7, from: 'b', z0: 1.15, z1: 1.05 });
+    h += `<div class="abs" style="left:${x + 4}px;top:0;width:${W - 8}px;height:1080px;background:linear-gradient(180deg,transparent 45%,rgba(7,9,15,.9) 100%);opacity:${clamp(a / .4)}"></div>`;
+    h += `<div class="abs" style="left:${x}px;width:${W}px;top:840px;text-align:center">${rise(lbl, u, .55 + i * .38, 'font:900 86px/1.1 Heebo')}
+      <div style="margin:16px auto 0;width:${60 * eOut((u - .8 - i * .38) / .5)}px;height:5px;border-radius:3px;background:${ACC}"></div></div>`; });
+  h += `<div class="abs" style="left:0;width:1920px;top:80px;text-align:center">${rise('יום אחד. הכול בו.', u, 2.2, 'font:800 64px Heebo;text-shadow:0 6px 30px rgba(0,0,0,.6)')}</div>`;
   $('layer').innerHTML = h;
 }
 function sTitle(it, u, d) {
-  const T = TH[it.th], out = eIn((u - (d - .35)) / .35); setBg(T.c1, T.c2); marquee(T.short, it.start + u, .9);
-  const e = spring((u - .15) / 1), nk = eOut((u - .1) / .6);
-  $('layer').innerHTML = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out};transform:scale(${1 + out * .2});filter:blur(${out * 8}px)">
-    <div class="abs big" style="left:${lerp(1700, 1500, nk)}px;top:120px;font-size:300px;line-height:1;color:transparent;-webkit-text-stroke:4px ${T.acc};opacity:${nk * .8};direction:ltr">0${it.gi + 1}</div>
-    <div class="abs" style="left:960px;top:330px;width:220px;height:220px;border-radius:50%;border:4px solid ${T.acc};display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%) scale(${e}) rotate(${(1 - e) * -40}deg)">${icon(it.th, 130, '#fff')}</div>
-    <div class="abs big" style="left:0;width:1920px;top:480px;text-align:center;font-size:180px;line-height:1">${bounceText(T.name, u, .3, .06)}</div>
-    <div class="abs big" style="left:0;width:1920px;top:700px;text-align:center;font-size:50px;font-weight:700">${bounceWords(T.tag, u, .85, .1, i => i % 2 ? T.acc : '#fff')}</div>
-    <div class="abs" style="left:960px;top:820px;transform:translateX(-50%);display:flex;gap:16px">${[0, 1, 2].map(i => `<div style="width:${i === it.gi ? 70 : 18}px;height:18px;border-radius:9px;background:${i === it.gi ? T.acc : 'rgba(255,255,255,.4)'}"></div>`).join('')}</div></div>`;
-  const w = eIO(u / .55);
-  $('wipe').style.cssText = `background:${T.acc};clip-path:polygon(${lerp(110, -30, w)}% 0,130% 0,130% 100%,${lerp(140, 0, w)}% 100%);opacity:${w < 1 ? 1 : 0}`;
-}
-function sStatement(it, u, d) {
-  const T = TH[it.th], out = eIn((u - (d - .35)) / .35); setBg(T.c1, T.c2);
-  const n = it.lines.length, y0 = 540 - n * 80;
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
-  it.lines.forEach(([txt, hi], i) => { const a = u - .25 - i * .8, kin = eOut(a / .5);
-    h += `<div class="abs big" style="left:0;width:1920px;top:${y0 + i * 160}px;text-align:center;font-size:${hi ? 140 : 112}px;line-height:1.1;letter-spacing:-2px;color:${hi ? T.acc : '#fff'};opacity:${clamp(a / .2)};filter:blur(${(1 - kin) * 16}px);transform:translateY(${(1 - kin) * 40}px)">${txt}</div>`; });
-  h += `<div class="abs" style="left:900px;top:${y0 + n * 160 + 30}px;width:120px;height:6px;border-radius:3px;background:${T.acc};transform:scaleX(${eOut((u - .3 - n * .8) / .6)})"></div></div>`;
-  $('layer').innerHTML = h;
-}
-function sClubgrid(it, u, d) {
-  const T = TH.g7, out = eIn((u - (d - .35)) / .35); setBg(T.c1, T.c2); marquee('חוגים', it.start + u, 1);
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
-  h += `<div class="abs big" style="left:0;width:1920px;top:100px;text-align:center;font-size:96px">${bounceText('החוגים שלנו', u, .1, .05)}</div>`;
-  h += `<div class="abs" style="left:160px;top:300px;width:1600px;display:grid;grid-template-columns:repeat(6,1fr);gap:40px 20px;direction:rtl">`;
-  CLUBS.forEach(([ic, nm, c1, acc], i) => { const a = u - .5 - i * .1, k = spring(a / .8);
-    h += `<div style="text-align:center;opacity:${clamp(a / .15)};transform:scale(${k}) translateY(${Math.sin((it.start + u) * 2 + i) * 4}px)">
-      <div style="width:170px;height:170px;margin:0 auto;border-radius:44px;background:${c1};border:3px solid ${acc};display:flex;align-items:center;justify-content:center;box-shadow:0 18px 36px rgba(0,0,0,.35)">${icon(ic, 96, '#fff', 4)}</div>
-      <div style="font:800 34px Heebo;color:#fff;margin-top:14px">${nm}</div></div>`; });
-  h += `</div>${sticker(CLUBS.length + ' חוגים לבחירה', 960, 960, -2, u - 1.8, T.acc, true, out)}</div>`;
-  $('layer').innerHTML = h;
-}
-const CROP = { football01: [4 / 3, '50% 30%'], football02: [4 / 3, '50% 28%'] };
-function fit(n, mw, mh) { let [w, h] = DIMS[n]; if (CROP[n]) { w = CROP[n][0]; h = 1; } const k = Math.min(mw / w, mh / h); return [w * k, h * k]; }
-function card(n, cx, cy, mw, mh, rot, a, u, d, out = 0, bw = 8) {
-  const [w, h] = fit(n, mw, mh), k = spring(a / .9), kb = 1.04 + .06 * clamp(u / d);
-  return `<div class="pcard" style="left:${cx - w / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px;border-width:${bw}px;opacity:${clamp(a / .12) * (1 - out)};transform:translateY(${(1 - k) * 160}px) rotate(${rot + (1 - k) * rot * 3}deg) scale(${.7 + .3 * k})"><img src="img/${n}.jpg" style="transform:scale(${kb});object-position:${CROP[n] ? CROP[n][1] : '50% 50%'}"></div>`;
-}
-function photoBg(n, c1, t, op = 1) {
-  $('bg').style.background = '#000';
-  $('bg').innerHTML = `<img src="img/${n}_bg.jpg" class="full" style="width:100%;height:100%;object-fit:cover;transform:scale(${1.15 + .03 * Math.sin(t * .4)});opacity:${op}"><div class="full" style="background:linear-gradient(90deg,${c1}99 0%,${c1}66 40%,${c1}dd 68%,${c1}f2 100%)"></div>
-    <div class="full" style="background-image:radial-gradient(rgba(255,255,255,.06) 1.5px,transparent 1.5px);background-size:44px 44px"></div>`;
-}
-function photoStack(ph, u, d, out, dir) {
-  let h = '';
-  if (ph[1]) h += card(ph[1], 300, 790, 400, 400, -6 * dir, u - .35, u, d, out);
-  if (ph[2]) h += card(ph[2], 930, 300, 360, 360, 5 * dir, u - .55, u, d, out);
-  h = card(ph[0], 620, 560, 760, 780, 0, u - .05, u, d, out, 10) + h;
-  return h;
-}
-function sClub(it, u, d) {
-  const [ic, nm, c1, acc, sub, ph] = it.c, out = eIn((u - (d - .3)) / .3), t = it.start + u, dir = it.ci % 2 ? -1 : 1;
-  photoBg(ph[0], c1, t); marquee(nm, t, .5);
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;transform:translateX(${out * -160 * dir}px)">`;
-  h += photoStack(ph, u, d, out, dir);
-  const ik = spring((u - .15) / .9);
-  h += `<div class="abs" style="left:1140px;width:660px;top:300px;text-align:right;opacity:${1 - out}">
-    <div style="display:flex;align-items:center;justify-content:flex-start;gap:22px">
-      <div style="width:104px;height:104px;border-radius:30px;background:${acc};display:flex;align-items:center;justify-content:center;transform:scale(${ik}) rotate(${(1 - ik) * -30}deg);box-shadow:0 14px 30px #0005">${icon(ic, 66, c1, 5)}</div>
-      <div style="font:800 40px Heebo;color:${acc};direction:ltr;opacity:${clamp(u / .3)}">${String(it.ci + 1).padStart(2, '0')} / ${CLUBS.length}</div></div>
-    <div class="big" style="font-size:${nm.length > 8 ? 104 : nm.length > 5 ? 130 : 160}px;line-height:1.1;margin-top:30px;opacity:${clamp((u - .1) / .2)};transform:translateX(${(1 - eOut((u - .1) / .6)) * -120}px);text-shadow:0 8px 30px #0006">${nm}</div>
-    <div style="height:8px;border-radius:4px;background:${acc};width:${300 * eOut((u - .4) / .6)}px;margin:26px 0 0 auto"></div>
-    <div style="font:700 44px/1.35 Heebo;color:#fff;margin-top:22px;opacity:${clamp((u - .55) / .3)};text-shadow:0 4px 20px #0008">${sub}</div></div></div>`;
-  $('layer').innerHTML = h;
-  $('flash').style.opacity = .12 * (1 - clamp(u / .15));
-}
-function sPhoto(it, u, d) {
-  const T = TH[it.th], out = eIn((u - (d - .35)) / .35), t = it.start + u;
-  photoBg(it.ph[0], T.c2, t); marquee(it.ttl, t, .5);
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px">` + photoStack(it.ph, u, d, out, 1);
-  h += `<div class="abs" style="left:1140px;width:680px;top:270px;text-align:right;opacity:${1 - out}">
-    <div style="display:inline-flex;align-items:center;gap:14px;padding:10px 26px 14px;border-radius:999px;background:${T.acc};color:${T.c2};font:800 36px Heebo;opacity:${clamp(u / .25)};transform:scale(${spring(u / .8)})">${icon(it.th, 36, T.c2, 6)} ${it.kick}</div>
-    <div class="big" style="font-size:${it.ttl.length > 8 ? 120 : 150}px;line-height:1.1;margin-top:30px;opacity:${clamp((u - .15) / .2)};transform:translateX(${(1 - eOut((u - .15) / .6)) * -120}px);text-shadow:0 8px 30px #0006">${it.ttl}</div>
-    <div style="height:8px;border-radius:4px;background:${T.acc};width:${300 * eOut((u - .45) / .6)}px;margin:26px 0 0 auto"></div>
-    <div style="font:700 46px/1.35 Heebo;margin-top:22px;opacity:${clamp((u - .6) / .3)};text-shadow:0 4px 20px #0008">${it.sub}</div></div></div>`;
-  let sx = 1810; it.st.forEach((w, i) => { const sw = w.length * 25 + 80; h += sticker(w, sx - sw / 2, 830 + (i % 2) * 44, i % 2 ? 4 : -4, u - 1.3 - i * .25, T.acc, i % 2 === 1, out).replace('class="word" style="', 'class="word" style="font-size:44px;'); sx -= sw + 26; });
-  $('layer').innerHTML = h;
+  const G = TH[it.th], out = eIn((u - (d - .35)) / .35);
+  let h = ph(G.ph, 0, 0, 1920, 1080, u / d, { z0: 1.18, z1: 1.08 });
+  h += shade(`linear-gradient(180deg,rgba(7,9,15,.55),rgba(7,9,15,.78))`);
+  h += `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    <div style="font:400 150px/1 Heebo;color:${ACC};direction:ltr;letter-spacing:6px;opacity:${clamp((u - .1) / .4)};transform:translateY(${(1 - eOut5((u - .1) / .8)) * 40}px)">${G.num}</div>
+    ${rise(G.name, u, .3, 'font:900 210px/1.05 Heebo;margin-top:10px;letter-spacing:-3px', .9)}
+    <div style="width:${180 * eOut((u - .8) / .6)}px;height:6px;border-radius:3px;background:${ACC};margin:30px 0 26px"></div>
+    ${riseWords(G.tag, u, 1, .09, 'font:700 54px Heebo;justify-content:center')}</div>`;
+  $('layer').innerHTML = wrap(h, out);
+  // black dip in
+  $('fade').style.opacity = 1 - eOut(u / .45);
 }
 function sWall(it, u, d) {
-  const T = TH[it.th], out = eIn((u - (d - .35)) / .35), t = it.start + u; setBg(T.c1, T.c2); marquee('שייכות', t, .8);
-  const P = [[400, 330, 500, 340, -7], [1520, 320, 500, 340, 6], [380, 790, 500, 340, 5], [1540, 790, 500, 340, -6], [960, 540, 760, 560, 0]];
-  const order = [1, 2, 3, 4, 0];
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out};transform:scale(${1 + u * .012})">`;
-  order.forEach((pi, j) => { const [x, y, mw, mh, r] = P[pi]; h += card(it.ph[pi], x + Math.sin(t * .6 + pi) * 6, y + Math.cos(t * .5 + pi) * 6, mw, mh, r, u - .1 - j * .3, u, d, 0, pi === 4 ? 12 : 8); });
-  h += sticker(it.txt, 960, 930, -2, u - 2, T.acc, false, out) + sticker('שכבה ז׳', 960, 150, 2, u - 1.7, T.acc, true, out);
-  $('layer').innerHTML = h + '</div>';
+  const out = eIn((u - (d - .3)) / .3), g = 8, k = u / d;
+  // magazine grid: big landscape on the right, column of 2 + tall portrait on the left
+  const L = [[it.ph[0], 760, 0, 1160, 640], [it.ph[4], 760, 640 + g, 1160, 440 - g], [it.ph[3], 0, 0, 372, 1080], [it.ph[1], 380, 0, 372, 1080]];
+  let h = shade(INK);
+  L.forEach(([n, x, y, w, hh], i) => { h += ph(n, x, y, w, hh, k, { reveal: (u - .1 - i * .22) / .8, from: i < 2 ? 'r' : 'l', z0: 1.12, z1: 1.03 }); });
+  h += shade('linear-gradient(0deg,rgba(7,9,15,.75) 0%,transparent 45%)');
+  const bk = eOut5((u - 1.6) / .8);
+  h += `<div class="abs" style="right:0;bottom:90px;padding:34px 80px 40px 140px;background:${ACC};color:${INK};clip-path:inset(0 0 0 ${(1 - bk) * 100}%)">
+    <div style="font:800 34px Heebo;opacity:.8">שכבה ז׳</div><div style="font:900 120px/1 Heebo;margin-top:6px;letter-spacing:-2px">${it.txt}</div></div>`;
+  $('layer').innerHTML = wrap(h, out);
 }
-function sCyber(it, u, d) {
-  const T = TH.g8, out = eIn((u - (d - .35)) / .35), t = it.start + u; setBg(T.c1, T.c2); marquee('סייבר', t, 1);
-  seed = 31; let rain = '';
-  for (let c = 0; c < 28; c++) { const sp = 120 + rnd() * 200, off = rnd() * 1000; let col = '';
-    for (let r = 0; r < 18; r++) col += (Math.floor(rnd() * 2 + t * 3 + r) % 2) + '<br>';
-    rain += `<div style="position:absolute;left:${c * 70 + 10}px;top:${((u * sp + off) % 1400) - 700}px;font:700 28px monospace;line-height:36px;color:${T.acc};opacity:${.08 + rnd() * .18}">${col}</div>`; }
-  const N = [[960, 540, 'אבטחת מידע', 'shield'], [520, 320, 'רשתות', 'network'], [1400, 320, 'הצפנה', 'lock'], [520, 770, 'חשיבה לוגית', 'bulb'], [1400, 770, 'קוד', 'code']];
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}"><div class="full" style="overflow:hidden">${rain}</div>`;
-  let svg = `<svg class="abs" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px">`;
-  N.slice(1).forEach(([x, y], i) => { const a = u - .6 - i * .2, L = Math.hypot(x - 960, y - 540);
-    svg += `<line x1="960" y1="540" x2="${x}" y2="${y}" stroke="${T.acc}" stroke-width="3" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - eOut(a / .6))}" opacity=".6"/>`;
-    for (let p = 0; p < 2; p++) { const f = ((u * .7 + p / 2 + i * .13) % 1); if (u > 1.4) svg += `<circle cx="${lerp(x, 960, f)}" cy="${lerp(y, 540, f)}" r="8" fill="#fff"/>`; } });
-  h += svg + '</svg>';
-  N.forEach(([x, y, lbl, ic], i) => { const a = u - .2 - i * .2, k = spring(a / .9), big = !i, r = big ? 140 : 95;
-    h += `<div class="abs" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:${T.c2};border:4px solid ${T.acc};display:flex;align-items:center;justify-content:center;transform:scale(${k});box-shadow:0 0 50px ${T.acc}44">${icon(ic, big ? 130 : 84, '#fff')}</div>
-      <div class="abs" style="left:${x - 200}px;width:400px;top:${y + r + 14}px;text-align:center;font:800 40px Heebo;opacity:${clamp((a - .2) / .3)}">${lbl}</div>`; });
-  h += '</div>';
-  $('layer').innerHTML = h;
+function sClubOpen(it, u, d) {
+  const out = eIn((u - (d - .3)) / .3), W = 384, H = 540;
+  let h = shade(INK);
+  CLUBS.forEach(([nm, , p], i) => { const c = i % 5, r = Math.floor(i / 5), a = u - .05 - (c + r) * .08;
+    h += ph(p[0], 1920 - (c + 1) * W + 3, r * H + 3, W - 6, H - 6, u / d, { reveal: a / .6, from: r ? 'b' : 'r', dim: .25 }); });
+  const dk = eOut((u - .9) / .5);
+  h += shade(`rgba(7,9,15,${.62 * dk})`);
+  h += `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <div style="font:900 300px/1 Heebo;color:${ACC};direction:ltr;opacity:${clamp((u - 1) / .3)};transform:scale(${lerp(1.2, 1, eOut5((u - 1) / .8))})">${Math.round(CLUBS.length * eOut((u - 1) / 1))}</div>
+    ${rise('חוגים לבחירה', u, 1.3, 'font:900 110px/1.1 Heebo;margin-top:-10px')}
+    ${rise('בין השיעורים', u, 1.6, 'font:600 48px Heebo;color:#ffffffcc;margin-top:14px')}</div>`;
+  $('layer').innerHTML = wrap(h, out);
+}
+// split layout: photos on the left, text column on the right
+const PW = 1060;
+function photoSide(list, u, d, dir = 1) {
+  const k = u / d;
+  if (list.length > 1 && list.every(isPortrait)) {
+    const w = (PW - 8) / 2;
+    return ph(list[0], PW - w, 0, w, 1080, k, { reveal: u / .6, z0: 1.1, z1: 1.02 }) + ph(list[1], 0, 0, w, 1080, k, { reveal: (u - .22) / .6, from: 'b', z0: 1.02, z1: 1.1 });
+  }
+  const sw = d * .52, a2 = u - sw;
+  let h = ph(list[0], 0, 0, PW, 1080, k, { reveal: u / .6, z0: 1.06, z1: 1.16, dx: -20 * dir });
+  if (list[1]) h += ph(list[1], 0, 0, PW, 1080, clamp(a2 / (d - sw)), { reveal: a2 / .55, from: 'r', z0: 1.14, z1: 1.05 });
+  return h;
+}
+function textSide(u, inner) {
+  return `<div class="abs" style="left:${PW}px;top:0;width:${1920 - PW}px;height:1080px;background:${NAVY}"></div>
+    <div class="abs" style="left:${PW - 220}px;top:0;width:220px;height:1080px;background:linear-gradient(90deg,transparent,${NAVY}cc)"></div>
+    <div class="abs" style="left:${PW + 90}px;width:${1920 - PW - 190}px;top:0;height:1080px;display:flex;flex-direction:column;justify-content:center;text-align:right">${inner}</div>`;
+}
+function sClub(it, u, d) {
+  const [nm, sub, p] = it.c, out = eIn((u - (d - .18)) / .18);
+  const fs = nm.length > 8 ? 112 : nm.length > 5 ? 140 : 170;
+  let h = photoSide(p, u, d, it.ci % 2 ? -1 : 1);
+  h += textSide(u, `<div style="font:400 44px Heebo;direction:ltr;text-align:right;color:${ACC};opacity:${clamp(u / .3)}">${String(it.ci + 1).padStart(2, '0')}<span style="opacity:.45"> / ${CLUBS.length}</span></div>
+    ${rise(nm, u, .12, `font:900 ${fs}px/1.08 Heebo;margin-top:18px;letter-spacing:-2px`)}
+    <div style="margin:28px 0 26px">${bar(u, .35, 110)}</div>
+    ${rise(sub, u, .45, 'font:600 44px/1.35 Heebo;color:#ffffffd9;white-space:normal')}`);
+  $('layer').innerHTML = h + `<div class="full" style="background:#000;opacity:${out * .25}"></div>`;
+}
+function sPhoto(it, u, d) {
+  const out = eIn((u - (d - .3)) / .3), G = TH[it.th];
+  let h = photoSide(it.ph, u, d);
+  h += textSide(u, `${kicker(G.name, u, .1)}
+    ${rise(it.ttl, u, .25, `font:900 ${it.ttl.length > 8 ? 120 : 150}px/1.08 Heebo;margin-top:26px;letter-spacing:-2px`)}
+    ${rise(it.sub, u, .55, 'font:600 46px/1.35 Heebo;color:#ffffffd9;margin-top:22px')}
+    <div style="display:flex;gap:16px;margin-top:54px;flex-wrap:wrap">${it.st.map((w, i) => { const a = u - 1.2 - i * .2;
+      return `<div style="padding:10px 30px 14px;border:2px solid ${ACC};border-radius:999px;font:700 38px Heebo;color:${ACC};opacity:${clamp(a / .2)};transform:translateY(${(1 - eOut5(a / .6)) * 30}px)">${w}</div>`; }).join('')}</div>`);
+  $('layer').innerHTML = wrap(h, out);
+}
+function bgPhoto(n, u, d, dim = .78) {
+  return `<div class="ph" style="left:0;top:0;width:1920px;height:1080px"><img src="img/${n}_bg.jpg" style="transform:scale(${1.1 + .05 * u / d})"></div>` + shade(`rgba(9,14,28,${dim})`);
 }
 function sFinance(it, u, d) {
-  const T = TH.g8, out = eIn((u - (d - .35)) / .35); setBg(T.c1, T.c2); marquee('חינוך פיננסי', it.start + u, 1);
-  const C = [['wallet', 'כסף ותקציב', 'סוגי כסף ובניית תקציב'], ['megaphone', 'צרכנות נבונה', 'פרסומות, שיווק וקניות ברשת'], ['civics', 'בנקאות וחיסכון', 'תפקידי הבנק ואיך חוסכים'],
-    ['bulb', 'יזמות', 'איך הופכים בעיה להזדמנות'], ['chart', 'השקעות', 'שוק ההון ונדל״ן'], ['briefcase', 'תעסוקה ועתיד', 'זכויות, פנסיה ותכנון']];
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
-  h += `<div class="abs big" style="left:0;width:1920px;top:110px;text-align:center;font-size:76px;opacity:${clamp(u / .3)}">חינוך פיננסי: <span style="color:${T.acc}">מה לומדים?</span></div>`;
-  C.forEach(([ic, t1, t2], i) => { const a = u - .5 - i * .22, k = spring(a / .9), col = i % 3, row = Math.floor(i / 3);
-    h += `<div class="abs" style="left:${1240 - col * 500}px;top:${290 + row * 340}px;width:460px;height:300px;border-radius:30px;background:rgba(255,255,255,.07);border:1px solid ${T.acc}55;padding:34px;opacity:${clamp(a / .15)};transform:scale(${k})">
-      <div style="width:84px;height:84px;border-radius:22px;background:${T.acc};display:flex;align-items:center;justify-content:center">${icon(ic, 52, T.c1, 5)}</div>
-      <div style="font:900 46px Heebo;margin-top:22px">${t1}</div><div style="font:600 30px Heebo;color:#fffc;margin-top:8px">${t2}</div></div>`; });
-  $('layer').innerHTML = h + '</div>';
+  const out = eIn((u - (d - .3)) / .3);
+  const C = ['כסף ותקציב', 'צרכנות נבונה', 'בנקאות וחיסכון', 'יזמות', 'השקעות', 'תעסוקה ועתיד'];
+  let h = bgPhoto('finance01', u, d, .8);
+  h += `<div class="abs" style="right:160px;top:150px;text-align:right">${kicker('חינוך פיננסי', u, .05)}${rise('מה לומדים?', u, .2, 'font:900 110px/1.1 Heebo;margin-top:20px')}</div>`;
+  C.forEach((t, i) => { const col = i % 2, row = Math.floor(i / 2), a = u - .6 - i * .28, x = col ? 180 : 1000, y = 470 + row * 160;
+    h += `<div class="abs" style="left:${x}px;top:${y}px;width:740px;border-top:2px solid rgba(255,255,255,${.25 * clamp(a / .3)});padding-top:26px;display:flex;align-items:baseline;gap:30px;direction:rtl">
+      <div style="font:400 46px Heebo;color:${ACC};direction:ltr;opacity:${clamp(a / .3)}">${String(i + 1).padStart(2, '0')}</div>${rise(t, u, .6 + i * .28, 'font:800 70px/1.1 Heebo')}</div>`; });
+  $('layer').innerHTML = wrap(h, out);
 }
-function sVenn(it, u, d) {
-  const T = TH.g9, out = eIn((u - (d - .35)) / .35); setBg(T.c1, T.c2); marquee('ט׳', it.start + u, .9);
-  const k1 = eOut((u - .2) / .9), k2 = eOut((u - .45) / .9), sep = lerp(520, 300, eIO((u - 1.2) / 1));
-  const circ = (x, col, ic, nm, kk) => `<div class="abs" style="left:${x - 320}px;top:${560 - 320}px;width:640px;height:640px;border-radius:50%;background:${col}22;border:4px solid ${col};transform:scale(${kk})">
-    <div style="position:absolute;top:150px;width:100%;text-align:center">${icon(ic, 120, '#fff')}<div style="font:900 64px Heebo;margin-top:14px">${nm}</div></div></div>`;
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">` + circ(960 + sep / 2 + 120, '#fdba74', 'scroll', 'היסטוריה', k1) + circ(960 - sep / 2 - 120, '#fde68a', 'civics', 'אזרחות', k2);
-  h += sticker('חיבור בין תחומי הדעת', 960, 900, -2, u - 2.2, T.acc, false, out) + sticker('למידה רב תחומית', 960, 120, 2, u - .3, T.acc, true, out);
-  $('layer').innerHTML = h + '</div>';
+const CY_ICON = {
+  code: '<path d="M22 18L8 32l14 14M42 18l14 14-14 14M36 12L28 52"/>',
+  lock: '<rect x="14" y="28" width="36" height="28" rx="5"/><path d="M22 28v-8a10 10 0 0120 0v8M32 38v8"/>',
+  net: '<circle cx="32" cy="12" r="6"/><circle cx="12" cy="50" r="6"/><circle cx="52" cy="50" r="6"/><path d="M32 18v12M32 30L14 45M32 30l18 15"/>',
+  bulb: '<path d="M24 44c0-6-8-10-8-20a16 16 0 0132 0c0 10-8 14-8 20zM24 50h16M27 56h10"/>',
+};
+function sCyber(it, u, d) {
+  const out = eIn((u - (d - .3)) / .3), i = Math.min(3, Math.floor((u - .15) / 1.05)), lu = u - .15 - i * 1.05;
+  const BG = ['cyber03', 'cyber04', 'cyber02', 'cyber05'];
+  let h = ph(BG[Math.max(0, i)], 0, 0, 1920, 1080, lu / 1.05, { z0: 1.12, z1: 1.04, dim: .72 });
+  h += `<div class="abs" style="right:160px;top:130px">${kicker('סייבר', u, 0)}</div>`;
+  if (u > .15) { const [w, ic] = CYW[i];
+    h += `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <svg viewBox="0 0 64 64" width="120" height="120" fill="none" stroke="${ACC}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:${clamp(lu / .2)};transform:scale(${lerp(.7, 1, eOut5(lu / .5))})">${CY_ICON[ic]}</svg>
+      ${rise(w, lu, .05, 'font:900 190px/1.1 Heebo;margin-top:20px;letter-spacing:-3px', .5)}</div>`;
+    h += `<div class="abs" style="left:960px;bottom:120px;transform:translateX(-50%);display:flex;gap:14px">${CYW.map((_, j) => `<div style="width:${j === i ? 60 : 14}px;height:6px;border-radius:3px;background:${j <= i ? ACC : '#ffffff44'}"></div>`).join('')}</div>`; }
+  $('layer').innerHTML = wrap(h, out);
+}
+function sDoor(it, u, d) {
+  const out = eIn((u - (d - .3)) / .3), e = eIO((u - 1.3) / 1.3);
+  const fw = 620, fh = 760, x = lerp(960 - fw / 2, 0, e), y = lerp(540 - fh / 2 - 40, 0, e), w = lerp(fw, 1920, e), hh = lerp(fh, 1080, e);
+  let h = shade(`radial-gradient(ellipse at 50% 45%,#16203a,${INK} 70%)`);
+  // the frame stays where it was, the picture breaks out of it
+  h += ph('museum04', x, y, w, hh, u / d, { reveal: u / .7, from: 'b', z0: 1.2, z1: 1.02 });
+  h += `<div class="abs" style="left:${960 - fw / 2 - 18}px;top:${540 - fh / 2 - 58}px;width:${fw + 36}px;height:${fh + 36}px;border:8px solid #fff;opacity:${clamp(u / .4) * (1 - eIn((u - 2) / .8))}"></div>`;
+  h += shade(`linear-gradient(0deg,rgba(7,9,15,${.85 * e}) 0%,rgba(7,9,15,${.2 * e}) 60%)`);
+  h += `<div class="abs" style="left:0;width:1920px;top:${lerp(900, 760, e)}px;text-align:center">
+    ${riseWords('יוצאים מהמסגרת', u, .5, .15, 'font:900 110px/1.1 Heebo;justify-content:center;text-shadow:0 6px 30px rgba(0,0,0,.5)', 1)}
+    ${rise('מהפנים אל החוץ', u, 2.6, 'font:600 52px Heebo;color:#ffffffd9;margin-top:10px')}</div>`;
+  $('layer').innerHTML = wrap(h, out);
 }
 function sMuseum(it, u, d) {
-  const T = TH.g9, out = eIn((u - (d - .35)) / .35); setBg(T.c1, T.c2); marquee('מוזיאון אנו', it.start + u, 1);
-  const cols = [['scroll', 'היסטוריה', ['מסע העם היהודי לאורך הדורות', 'קהילות ובתי כנסת מרחבי העולם', 'הגירה, גלות ושיבה']],
-    ['civics', 'אזרחות', ['זהות יהודית וישראלית', 'פלורליזם וקבלת השונה', 'חופש ביטוי: הומור ככלי לביקורת']]];
-  let h = `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:${1 - out}">`;
-  h += `<div class="abs big" style="left:0;width:1920px;top:110px;text-align:center;font-size:66px;opacity:${clamp(u / .3)}">מוזיאון אנו: <span style="color:${T.acc}">איך זה מתחבר למקצועות?</span></div>`;
-  const mk = spring((u - .3) / 1);
-  h += `<div class="abs" style="left:810px;top:410px;width:300px;height:300px;border-radius:50%;background:${T.acc};display:flex;flex-direction:column;align-items:center;justify-content:center;transform:scale(${mk});box-shadow:0 0 0 14px ${T.acc}33,0 0 80px ${T.acc}66">
-    ${icon('g9', 90, T.c1, 4.5)}<div style="font:900 44px Heebo;color:${T.c1};margin-top:8px">מוזיאון אנו</div><div style="font:700 26px Heebo;color:${T.c1}">זהות · עם · תרבות</div></div>`;
-  cols.forEach(([ic, ttl, pts], c) => { const x = c === 0 ? 1180 : 120, a0 = u - .9 - c * .5, ck = eOut(a0 / .6), lx1 = c === 0 ? 1110 : 810, lx2 = c === 0 ? 1180 : 740;
-    h += `<svg class="abs" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px"><line x1="${lx1}" y1="560" x2="${lx1 + (lx2 - lx1) * ck}" y2="560" stroke="${T.acc}" stroke-width="5" stroke-linecap="round"/></svg>
-      <div class="abs" style="left:${x}px;top:320px;width:620px;padding:36px 40px;border-radius:30px;background:rgba(255,255,255,.07);border:1px solid ${T.acc}66;opacity:${clamp(a0 / .2)};transform:translateX(${(1 - ck) * (c ? -80 : 80)}px)">
-      <div style="display:flex;align-items:center;gap:20px"><div style="width:80px;height:80px;border-radius:22px;background:${T.acc};display:flex;align-items:center;justify-content:center">${icon(ic, 50, T.c1, 5)}</div><div style="font:900 58px Heebo">${ttl}</div></div>
-      ${pts.map((pt, i) => { const a = a0 - .4 - i * .35; return `<div style="display:flex;gap:16px;margin-top:26px;opacity:${clamp(a / .2)}"><div style="width:14px;height:14px;border-radius:50%;background:${T.acc};margin-top:16px;flex:none"></div><div style="font:700 38px/1.3 Heebo">${pt}</div></div>`; }).join('')}</div>`; });
-  $('layer').innerHTML = h + '</div>';
+  const out = eIn((u - (d - .3)) / .3);
+  const cols = [['היסטוריה', ['מסע העם היהודי לאורך הדורות', 'קהילות ובתי כנסת מרחבי העולם', 'הגירה, גלות ושיבה']],
+    ['אזרחות', ['זהות יהודית וישראלית', 'פלורליזם וקבלת השונה', 'חופש ביטוי: הומור ככלי לביקורת']]];
+  let h = bgPhoto('museum05', u, d, .8);
+  h += `<div class="abs" style="right:160px;top:130px;text-align:right">${kicker('מוזיאון אנו', u, .05)}${rise('איך זה מתחבר ללמידה?', u, .2, 'font:900 96px/1.1 Heebo;margin-top:20px')}</div>`;
+  h += `<div class="abs" style="left:959px;top:430px;width:2px;height:${480 * eOut((u - .6) / .8)}px;background:#ffffff33"></div>`;
+  cols.forEach(([ttl, pts], c) => { const x = c ? 160 : 1040, a0 = .7 + c * .5;
+    h += `<div class="abs" style="left:${x}px;top:430px;width:720px;text-align:right">${rise(ttl, u, a0, `font:900 80px/1.1 Heebo;color:${ACC}`)}
+      ${pts.map((p, i) => rise(p, u, a0 + .4 + i * .3, 'font:600 44px/1.3 Heebo;margin-top:30px;color:#ffffffe6')).join('')}</div>`; });
+  $('layer').innerHTML = wrap(h, out);
 }
-seed = 77; const CONF = Array.from({ length: 220 }, () => ({ x: 960 + (rnd() - .5) * 300, y: 560, vx: (rnd() - .5) * 2300, vy: -600 - rnd() * 1200, r: rnd() * 6.28, vr: (rnd() - .5) * 14,
-  w: 12 + rnd() * 12, h: 7 + rnd() * 9, c: ['#f472b6', '#fde047', '#4ade80', '#fb923c', '#a78bfa', '#ffffff', '#38bdf8'][Math.floor(rnd() * 7)], d: rnd() * .3 }));
 function sOutro(it, u, d) {
-  setBg('#141416', '#0a0a0b'); const acc = TH.intro.acc, cx = 960, cy = 580;
-  const P = [[330, 420], [1590, 420], [270, 720], [1650, 720], [960, 950]];
-  let h = `<svg class="abs" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px">`;
-  const PD0 = [2.1, 2.9, 3.55, 4.45, 5.2]; P.forEach(([x, y], i) => { const a = u - PD0[i], L = Math.hypot(x - cx, y - cy); h += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${acc}" stroke-width="3" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - eIO(a / .5))}" opacity=".7"/>`; });
-  h += '</svg>' + (u > 1.5 ? rings(cx, cy, 230, 260, u, acc, .35) : '');
-  h += `<div class="abs" style="left:${cx - 230}px;top:${cy - 230}px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,#1d1d22,#0d0d10);border:3px solid ${acc};box-shadow:0 0 80px ${acc}44;transform:scale(${spring((u - .3) / 1)})"></div>
-    <div class="abs big" style="left:0;width:1920px;top:${cy - 120}px;text-align:center;font-size:120px;line-height:1">${bounceText('העתיד', u, .6, .07)}</div>
-    <div class="abs big" style="left:0;width:1920px;top:${cy + 20}px;text-align:center;font-size:66px;line-height:1">${bounceWords('כבר כאן...', u, 1.2, .2, () => acc)}</div>`;
-  const PD = [2.5, 3.3, 3.95, 4.85, 5.6]; TRACKS.forEach(([w, ic, col], i) => { const [x, y] = P[i], a = u - PD[i], k = spring(a / .8);
-    h += `<div class="abs big" style="left:${x}px;top:${y}px;padding:16px 34px 22px;border-radius:999px;background:#fff;color:#111;font-size:48px;transform:translate(-50%,-50%) scale(${k});opacity:${clamp(a / .1)};box-shadow:8px 8px 0 ${col}">${icon(ic, 44, '#111', 5)} ${w}</div>`; });
+  let h = bgPhoto('cyber05', u, d, .84);
+  h += shade(`radial-gradient(ellipse at 50% 50%,transparent 30%,${INK} 100%)`);
+  h += `<div class="abs" style="left:0;width:1920px;top:200px;text-align:center">
+    ${rise('העתיד', u, .5, 'font:900 170px/1 Heebo;letter-spacing:-3px', .9)}
+    ${rise('כבר כאן...', u, 1.1, `font:400 80px/1.2 Heebo;color:${ACC};margin-top:6px`)}</div>`;
+  h += `<div class="abs" style="left:0;width:1920px;top:640px;display:flex;justify-content:center;align-items:center;gap:0">`;
+  TRACKS.forEach((w, i) => { const a = u - PD[i], k = eOut5(a / .6);
+    h += `${i ? `<div style="width:2px;height:${90 * clamp(a / .3)}px;background:#ffffff33;margin:0 46px"></div>` : ''}
+      <div style="text-align:center;opacity:${clamp(a / .15)};transform:translateY(${(1 - k) * 50}px)">
+        <div style="font:900 72px/1.1 Heebo;white-space:nowrap">${w}</div>
+        <div style="margin:16px auto 0;width:${50 * eOut((a - .1) / .5)}px;height:5px;border-radius:3px;background:${ACC}"></div></div>`; });
+  h += `</div>`;
+  h += `<div class="abs" style="left:0;width:1920px;top:860px;text-align:center">${rise('מגמות עתיד בחטיבה העליונה', u, 6.2, 'font:600 44px Heebo;color:#ffffffb3')}</div>`;
   $('layer').innerHTML = h;
-  const cx2 = $('conf').getContext('2d'); cx2.clearRect(0, 0, 1920, 1080);
-  for (const p of CONF) { const s = u - 6.2 - p.d; if (s <= 0) continue; const drag = Math.exp(-s * .9);
-    const x = p.x + p.vx * (1 - drag) / .9, y = p.y + p.vy * (1 - drag) / .9 + 400 * s * s; if (y > 1150) continue;
-    cx2.save(); cx2.translate(x, y); cx2.rotate(p.r + p.vr * s); cx2.scale(1, Math.cos(s * 6 + p.r)); cx2.fillStyle = p.c; cx2.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx2.restore(); }
-  $('flash').style.opacity = .6 * eIn((u - (d - .3)) / .3);
+  $('flash').style.opacity = .5 * eIn((u - (d - .3)) / .3);
+}
+const ENDP = ['pilates05', 'cooking08', 'ballgames03', 'art06'];
+function sEnd(it, u, d) {
+  const sl = d / ENDP.length, i = Math.min(ENDP.length - 1, Math.floor(u / sl)), lu = u - i * sl;
+  let h = (i ? ph(ENDP[i - 1], 0, 0, 1920, 1080, 1, { z0: 1.05, z1: 1.12 }) : '') + ph(ENDP[i], 0, 0, 1920, 1080, lu / sl, { op: i ? eIO(lu / .6) : 1, z0: 1.05, z1: 1.12 });
+  h += shade('linear-gradient(180deg,rgba(7,9,15,.55) 0%,rgba(7,9,15,.82) 100%)');
+  h += `<div class="abs" style="left:0;width:1920px;top:480px;text-align:center">
+    ${rise('חטיבת הנעורים', u, .4, 'font:900 150px/1.05 Heebo;letter-spacing:-2px', .9)}
+    <div style="margin:24px auto;width:${140 * eOut((u - 1) / .6)}px;height:6px;border-radius:3px;background:${ACC}"></div>
+    ${rise('כאן כל תלמיד מוצא את הדרך שלו', u, 1.2, 'font:600 56px Heebo;color:#ffffffe6')}</div>`;
+  $('layer').innerHTML = h;
+  $('fade').style.opacity = eIn((u - (d - 1.1)) / 1.1);
 }
 function drawChrome(it, u) {
-  const L = $('logo'), tg = $('tag');
-  if (it.type === 'apple') { L.style.opacity = 0; tg.style.opacity = 0; return; }
-  if (it.type === 'hello' || it.type === 'outro' || it.type === 'end') {
-    const k = spring((u - (it.type === 'outro' ? .9 : it.type === 'end' ? .1 : .4)) / 1) * (it.type === 'end' ? 1.4 : 1);
-    L.style.cssText = `opacity:1;left:960px;top:${it.type === 'outro' ? 60 : it.type === 'end' ? 200 : 110}px;transform:translateX(-50%) scale(${k * (it.type === 'outro' ? .8 : 1.1)});transform-origin:50% 0`;
-  } else L.style.cssText = 'opacity:.97;left:44px;top:36px;transform:scale(.7)';
-  if (it.gi === undefined || it.type === 'title') { tg.style.opacity = 0; return; }
-  const T = TH[it.th]; tg.style.opacity = 1;
-  tg.innerHTML = `<span style="direction:ltr;display:inline-block;color:${T.acc};margin-left:12px">0${it.gi + 1}/3</span>${icon(it.th, 28, '#fff', 6)} ${T.name}`;
+  const L = $('logo');
+  if (it.type === 'apple' || it.type === 'title') { L.style.opacity = 0; return; }
+  if (it.type === 'hello' || it.type === 'end') {
+    const k = eOut5((u - (it.type === 'end' ? .1 : .3)) / .8);
+    L.style.cssText = `opacity:${k};left:960px;top:${it.type === 'end' ? 240 : 230}px;transform:translateX(-50%) scale(${it.type === 'end' ? 1.25 : 1.05});transform-origin:50% 0`;
+  } else L.style.cssText = 'opacity:.95;left:40px;top:34px;transform:scale(.55)';
 }
 async function render(t) {
   const it = items.find(x => t >= x.start && t < x.start + x.dur) || items.at(-1), u = t - it.start, d = it.dur;
-  $('vig').style.opacity = 1; $('grain').style.opacity = .1; $('wipe').style.cssText = 'opacity:0'; $('fade').style.opacity = 0; $('flash').style.opacity = 0;
+  $('fade').style.opacity = 0; $('flash').style.opacity = 0;
   $('grain').style.transform = `translate(${Math.floor(Math.random() * 200) - 100}px,${Math.floor(Math.random() * 200) - 100}px)`;
-  $('marq').innerHTML = '';
-  if (it.type !== 'outro') $('conf').getContext('2d').clearRect(0, 0, 1920, 1080);
-  ({ apple: () => sApple(u), hello: () => sHello(u, d), schedule: () => sSchedule(u, d), title: () => sTitle(it, u, d), statement: () => sStatement(it, u, d),
-    clubgrid: () => sClubgrid(it, u, d), club: () => sClub(it, u, d), cyber: () => sCyber(it, u, d), finance: () => sFinance(it, u, d),
-    venn: () => sVenn(it, u, d), museum: () => sMuseum(it, u, d), outro: () => sOutro(it, u, d), stats: () => sStats(it, u, d), day: () => sDay(it, u, d), belong: () => sBelong(it, u, d),
-    clubopen: () => sClubOpen(it, u, d), growth: () => sGrowth(it, u, d), door: () => sDoor(it, u, d), timeline: () => sTimeline(it, u, d), end: () => sEnd(it, u, d), wall: () => sWall(it, u, d), photo: () => sPhoto(it, u, d) })[it.type]();
+  ({ apple: () => sApple(u), hello: () => sHello(u, d), schedule: () => sSchedule(u, d), day: () => sDay(it, u, d), title: () => sTitle(it, u, d), wall: () => sWall(it, u, d),
+    clubopen: () => sClubOpen(it, u, d), club: () => sClub(it, u, d), photo: () => sPhoto(it, u, d), finance: () => sFinance(it, u, d), cyber: () => sCyber(it, u, d),
+    door: () => sDoor(it, u, d), museum: () => sMuseum(it, u, d), outro: () => sOutro(it, u, d), end: () => sEnd(it, u, d) })[it.type]();
   await Promise.all([...document.images].map(i => i.complete ? 0 : i.decode().catch(() => 0)));
   drawChrome(it, u);
 }

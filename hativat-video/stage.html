@@ -39,9 +39,9 @@ const eIO = k => { k = clamp(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2
 const ACC = '#ffc83d', INK = '#0a0f1c', NAVY = '#0d1a33';
 const TH = {
   intro: {},
-  g7: { name: 'שכבה ז׳', tag: 'מחזקים את תחושת השייכות', num: '01', ph: 'ballgames06' },
-  g8: { name: 'שכבה ח׳', tag: 'תמונת עתיד: המחר מתחיל היום', num: '02', ph: 'cyber05' },
-  g9: { name: 'שכבה ט׳', tag: 'יוצאים מהמסגרת, מהפנים אל החוץ', num: '03', ph: 'museum03' },
+  g7: { name: 'שכבה ז׳', tag: 'בוחרים, מתנסים ומגלים חוזקות', num: '01', ph: 'ballgames06' },
+  g8: { name: 'שכבה ח׳', tag: 'העתיד כבר כאן', num: '02', ph: 'cyber05' },
+  g9: { name: 'שכבה ט׳', tag: 'יוצאים אל העולם', num: '03', ph: 'museum03' },
 };
 // [name, sub, photos]
 const CLUBS = [
@@ -59,41 +59,49 @@ const CLUBS = [
 const TRACKS = ['720', 'גשרים', 'גשרים פלוס', 'סייבר', 'מדעי המחשב'];
 const FOCUS = { football01: '50% 30%', football02: '50% 28%', cooking02: '50% 55%', cooking01: '50% 60%', museum03: '50% 40%', ballgames04: '50% 40%' };
 
+// The narration drives the cut: each scene is in seconds, and narr: [[clip, offset in scene]] places the voice.
 const BEAT = 60 / 122;
-const items = []; let T = 0; const sfx = [];
-const add = (o, beats) => { o.start = T; o.dur = beats * BEAT; items.push(o); T += o.dur; return o; };
+const items = []; let T = 0; const sfx = [], NARR = [];
+const add = (o, sec) => { o.start = T; o.dur = sec; items.push(o); (o.narr || []).forEach(([n, off]) => NARR.push([n, +(T + off).toFixed(2)])); T += sec; return o; };
 const APPLE = [['איך', 0, 1.5], ['נראית', 1.5, 1.5], ['הדרך', 3, 2], ['שלנו', 5, 2], ['בחטיבת', 7, 2.5], ['הנעורים?', 9.5, 5.5]];
-add({ type: 'apple', th: 'intro' }, 16);
-add({ type: 'hello', th: 'intro' }, 11);
-add({ type: 'schedule', th: 'intro' }, 8);
-add({ type: 'day', th: 'intro' }, 12);
-add({ type: 'title', th: 'g7', gi: 0 }, 7);
-add({ type: 'wall', th: 'g7', gi: 0, ph: ['ballgames01', 'cooking09', 'art04', 'ballgames04', 'ballgames08'], txt: 'כל אחד שייך' }, 13);
-add({ type: 'clubopen', th: 'g7', gi: 0 }, 7);
-CLUBS.forEach((c, i) => add({ type: 'club', th: 'g7', gi: 0, c, ci: i }, 6.5));
-add({ type: 'title', th: 'g8', gi: 1 }, 7);
-add({ type: 'photo', th: 'g8', gi: 1, ph: ['finance03', 'finance01'], ttl: 'חינוך פיננסי', sub: 'לומדים לנהל כסף ולתכנן קדימה', st: ['תקציב', 'חיסכון', 'השקעה'] }, 9);
-add({ type: 'finance', th: 'g8', gi: 1 }, 11);
-add({ type: 'photo', th: 'g8', gi: 1, ph: ['cyber06', 'cyber01'], ttl: 'סייבר', sub: 'כותבים את העתיד, ביחד', st: ['קוד', 'אבטחת מידע', 'חשיבה לוגית'] }, 9);
-add({ type: 'cyber', th: 'g8', gi: 1 }, 9);
-add({ type: 'title', th: 'g9', gi: 2 }, 7);
-add({ type: 'door', th: 'g9', gi: 2 }, 9);
-add({ type: 'photo', th: 'g9', gi: 2, ph: ['museum06', 'museum01'], ttl: 'מוזיאון אנו', sub: 'סיפור של עם, זהות ותרבות', st: ['זהות', 'עם', 'תרבות'] }, 11);
-add({ type: 'museum', th: 'g9', gi: 2 }, 13);
-add({ type: 'outro', th: 'intro' }, 18);
-add({ type: 'end', th: 'intro' }, 10);
+add({ type: 'apple', th: 'intro' }, 16 * BEAT);
+add({ type: 'hello', th: 'intro', narr: [[1, .35]] }, 5.0);
+// "עולם של אפשרויות: דרך ארץ, מצוינות, צמיחה והתפתחות"
+add({ type: 'cuts', th: 'intro', narr: [[2, .2]], head: ['עולם של', 'אפשרויות', 'ballgames08'],
+  cuts: [[3.6, 'דרך ארץ', 'museum02'], [4.45, 'מצוינות', 'cyber03'], [5.35, 'צמיחה והתפתחות', 'pilates04']] }, 7.4);
+add({ type: 'journey', th: 'intro', narr: [[3, .2], [4, 3.0], [5, 6.7]], at: [3.0, 6.7, 9.7] }, 13.3);
+add({ type: 'title', th: 'g7', gi: 0, narr: [[6, .5]] }, 5.4);
+add({ type: 'clubopen', th: 'g7', gi: 0, narr: [[7, .3]] }, 7.6);
+CLUBS.forEach((c, i) => add({ type: 'club', th: 'g7', gi: 0, c, ci: i }, 2.35));
+add({ type: 'title', th: 'g8', gi: 1, narr: [[8, .3]] }, 2.6);
+add({ type: 'photo', th: 'g8', gi: 1, ph: ['cyber06', 'cyber01'], ttl: 'סייבר', sub: 'ואבטחת מידע', st: [] }, 2.7);
+add({ type: 'photo', th: 'g8', gi: 1, ph: ['finance03', 'finance01'], ttl: 'חינוך פיננסי', sub: 'אחריות ויכולת לקבל החלטות', st: ['תקציב', 'חיסכון', 'השקעה'] }, 5.0);
+add({ type: 'cyber', th: 'g8', gi: 1 }, 3.6);
+add({ type: 'title', th: 'g9', gi: 2 }, 2.8);
+add({ type: 'door', th: 'g9', gi: 2, narr: [[9, .3]] }, 4.0);
+add({ type: 'photo', th: 'g9', gi: 2, ph: ['museum06', 'museum01'], ttl: 'מוזיאון אנו', sub: 'פוגשים עולמות חדשים', st: ['יוזמה', 'מנהיגות'], narr: [[10, .2]] }, 3.8);
+add({ type: 'tracks', th: 'intro' }, 6.0);
+add({ type: 'innov', th: 'intro', narr: [[11, .3], [12, 3.4]] }, 13.4);
+add({ type: 'community', th: 'intro', narr: [[13, .3], [14, 4.6]] }, 13.0);
+add({ type: 'end', th: 'intro', narr: [[15, .4], [16, 2.8]] }, 7.6);
 const TOTAL = T;
-const PD = [2.5, 3.3, 3.95, 4.85, 5.6];
+const PD = [1.5, 2.0, 2.5, 3.0, 3.5];
 const CYW = [['קוד', 'code'], ['הצפנה', 'lock'], ['רשתות', 'net'], ['חשיבה לוגית', 'bulb']];
+const INNOV = { a: 3.4, panels: [[0, 'תוכניות', 'cyber02'], [1.1, 'מרחבי למידה', 'cyber05'], [2.1, 'כלים מגוונים', 'art06']],
+  skills: [[4.1, 'סקרנות', 'art03'], [4.86, 'יצירתיות', 'fashion05'], [5.79, 'חשיבה ביקורתית', 'finance04'], [6.97, 'עצמאות', 'cooking06'], [7.69, 'מיומנויות לעולם העתיד', 'cyber04']] };
+const COMM = { a: 4.6, words: [[0, 'מעורבות חברתית', 'ballgames05'], [1.3, 'טיולים', 'museum05'], [2.0, 'סיורים', 'museum01'], [2.7, 'ימי גיבוש', 'ballgames02'], [3.6, 'הנהגת תלמידים', 'ballgames07']],
+  fin: [[5.6, 'שייכות'], [6.0, 'אחריות'], [6.45, 'נתינה']] };
 for (const it of items) {
-  if (['title', 'outro', 'hello', 'schedule', 'day', 'wall', 'clubopen', 'photo', 'finance', 'cyber', 'door', 'museum', 'end'].includes(it.type)) sfx.push({ t: it.start, k: 'whoosh' });
+  if (it.type !== 'club' && it.type !== 'apple') sfx.push({ t: it.start, k: 'whoosh' });
   if (it.type === 'club') sfx.push({ t: it.start, k: 'swish' });
-  if (it.type === 'cyber') CYW.forEach((w, i) => sfx.push({ t: it.start + .15 + i * 1.05, k: 'tick' }));
+  if (it.type === 'cyber') CYW.forEach((w, i) => sfx.push({ t: it.start + .15 + i * (it.dur - .4) / 4, k: 'tick' }));
+  if (it.type === 'tracks') PD.forEach(x => sfx.push({ t: it.start + x, k: 'pop' }));
+  if (it.type === 'cuts') it.cuts.forEach(([a]) => sfx.push({ t: it.start + .2 + a, k: 'tick' }));
+  if (it.type === 'journey') it.at.forEach(a => sfx.push({ t: it.start + a, k: 'swish' }));
 }
 APPLE.forEach(([w, b]) => sfx.push({ t: b * BEAT, k: 'tick' }));
-const OUTRO_I = items.find(x => x.type === 'outro');
-PD.forEach(x => sfx.push({ t: OUTRO_I.start + x, k: 'pop' }));
-window.TIMING = { scenes: items.map(x => [x.type + (x.c ? ':' + x.c[0] : x.ttl ? ':' + x.ttl : x.th ? ':' + x.th : ''), +x.start.toFixed(2), +x.dur.toFixed(2)]), total: TOTAL, sfx, apple: 16, drop: items[1].start, outro: OUTRO_I.start };
+const OUTRO_I = items.find(x => x.type === 'community');
+window.TIMING = { scenes: items.map(x => [x.type + (x.c ? ':' + x.c[0] : x.ttl ? ':' + x.ttl : x.th ? ':' + x.th : ''), +x.start.toFixed(2), +x.dur.toFixed(2)]), total: TOTAL, sfx, narr: NARR, apple: 16, drop: items[1].start, outro: OUTRO_I.start };
 
 // ---------- building blocks ----------
 const isPortrait = n => DIMS[n][0] / DIMS[n][1] < 1;
@@ -131,7 +139,7 @@ function sApple(u) {
   }
   $('layer').innerHTML = h;
 }
-const HELLO = ['ballgames06', 'cooking09', 'pilates04', 'museum03', 'art05', 'cyber05'];
+const HELLO = ['ballgames01', 'cooking08', 'art05', 'dance02', 'pingpong01', 'fashion02'];
 function sHello(u, d) {
   const out = eIn((u - (d - .3)) / .3), i = Math.min(HELLO.length - 1, Math.floor(u / (BEAT * 2))), lu = u - i * BEAT * 2;
   let h = ph(HELLO[i], 0, 0, 1920, 1080, lu / (BEAT * 2), { z0: 1.08, z1: 1.16 });
@@ -139,28 +147,9 @@ function sHello(u, d) {
   h += `<div class="abs" style="left:0;width:1920px;top:430px;text-align:center">
     ${rise('חטיבת הנעורים', u, .25, 'font:900 190px/1.05 Heebo;letter-spacing:-3px', .9)}
     <div style="margin:26px auto 0;width:${160 * eOut((u - .9) / .6)}px;height:6px;border-radius:3px;background:${ACC}"></div>
-    ${rise('שלוש שכבות. דרך אחת.', u, 1.1, `font:700 56px Heebo;color:#fff;margin-top:22px`)}</div>`;
+    ${rise('אורט אפרידר רונסון · אשקלון', u, 1.1, `font:700 56px Heebo;color:#fff;margin-top:22px`)}</div>`;
   $('layer').innerHTML = wrap(h, out);
   $('flash').style.opacity = .7 * (1 - clamp(u / .3));
-}
-function sSchedule(u, d) {
-  let h = ph('ballgames01', 0, 0, 1920, 1080, u / d, { reveal: u / .7, z0: 1.12, z1: 1.04 });
-  h += shade('linear-gradient(270deg,rgba(7,9,15,.88) 0%,rgba(7,9,15,.6) 45%,rgba(7,9,15,.1) 100%)');
-  h += `<div class="abs" style="right:140px;top:360px;text-align:right">${kicker('השנה בחטיבה', u, .3)}
-    ${rise('סדר יום', u, .45, 'font:900 200px/1 Heebo;margin-top:24px;letter-spacing:-3px')}
-    ${rise(`<span style="color:${ACC}">חדש</span>`, u, .65, 'font:900 200px/1 Heebo;letter-spacing:-3px')}</div>`;
-  $('layer').innerHTML = h;
-}
-function sDay(it, u, d) {
-  const P = [['לומדים', 'finance04'], ['זזים', 'ballgames04'], ['יוצרים', 'art03'], ['מתחברים', 'museum02']];
-  const W = 1920 / 4; let h = shade(INK);
-  P.forEach(([lbl, n], i) => { const a = u - .15 - i * .38, x = 1920 - (i + 1) * W;
-    h += ph(n, x + 4, 0, W - 8, 1080, u / d, { reveal: a / .7, from: 'b', z0: 1.15, z1: 1.05 });
-    h += `<div class="abs" style="left:${x + 4}px;top:0;width:${W - 8}px;height:1080px;background:linear-gradient(180deg,transparent 45%,rgba(7,9,15,.9) 100%);opacity:${clamp(a / .4)}"></div>`;
-    h += `<div class="abs" style="left:${x}px;width:${W}px;top:840px;text-align:center">${rise(lbl, u, .55 + i * .38, 'font:900 86px/1.1 Heebo')}
-      <div style="margin:16px auto 0;width:${60 * eOut((u - .8 - i * .38) / .5)}px;height:5px;border-radius:3px;background:${ACC}"></div></div>`; });
-  h += `<div class="abs" style="left:0;width:1920px;top:80px;text-align:center">${rise('יום אחד. הכול בו.', u, 2.2, 'font:800 64px Heebo;text-shadow:0 6px 30px rgba(0,0,0,.6)')}</div>`;
-  $('layer').innerHTML = h;
 }
 function sTitle(it, u, d) {
   const G = TH[it.th], out = eIn((u - (d - .35)) / .35);
@@ -170,22 +159,10 @@ function sTitle(it, u, d) {
     <div style="font:400 150px/1 Heebo;color:${ACC};direction:ltr;letter-spacing:6px;opacity:${clamp((u - .1) / .4)};transform:translateY(${(1 - eOut5((u - .1) / .8)) * 40}px)">${G.num}</div>
     ${rise(G.name, u, .3, 'font:900 210px/1.05 Heebo;margin-top:10px;letter-spacing:-3px', .9)}
     <div style="width:${180 * eOut((u - .8) / .6)}px;height:6px;border-radius:3px;background:${ACC};margin:30px 0 26px"></div>
-    ${riseWords(G.tag, u, 1, .09, 'font:700 54px Heebo;justify-content:center')}</div>`;
+    ${riseWords(G.tag, u, Math.min(1, d * .3), .09, 'font:700 54px Heebo;justify-content:center')}</div>`;
   $('layer').innerHTML = wrap(h, out);
   // black dip in
   $('fade').style.opacity = 1 - eOut(u / .45);
-}
-function sWall(it, u, d) {
-  const out = eIn((u - (d - .3)) / .3), g = 8, k = u / d;
-  // magazine grid: big landscape on the right, column of 2 + tall portrait on the left
-  const L = [[it.ph[0], 760, 0, 1160, 640], [it.ph[4], 760, 640 + g, 1160, 440 - g], [it.ph[3], 0, 0, 372, 1080], [it.ph[1], 380, 0, 372, 1080]];
-  let h = shade(INK);
-  L.forEach(([n, x, y, w, hh], i) => { h += ph(n, x, y, w, hh, k, { reveal: (u - .1 - i * .22) / .8, from: i < 2 ? 'r' : 'l', z0: 1.12, z1: 1.03 }); });
-  h += shade('linear-gradient(0deg,rgba(7,9,15,.75) 0%,transparent 45%)');
-  const bk = eOut5((u - 1.6) / .8);
-  h += `<div class="abs" style="right:0;bottom:90px;padding:34px 80px 40px 140px;background:${ACC};color:${INK};clip-path:inset(0 0 0 ${(1 - bk) * 100}%)">
-    <div style="font:800 34px Heebo;opacity:.8">שכבה ז׳</div><div style="font:900 120px/1 Heebo;margin-top:6px;letter-spacing:-2px">${it.txt}</div></div>`;
-  $('layer').innerHTML = wrap(h, out);
 }
 function sClubOpen(it, u, d) {
   const out = eIn((u - (d - .3)) / .3), W = 384, H = 540;
@@ -197,7 +174,8 @@ function sClubOpen(it, u, d) {
   h += `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center">
     <div style="font:900 300px/1 Heebo;color:${ACC};direction:ltr;opacity:${clamp((u - 1) / .3)};transform:scale(${lerp(1.2, 1, eOut5((u - 1) / .8))})">${Math.round(CLUBS.length * eOut((u - 1) / 1))}</div>
     ${rise('חוגים לבחירה', u, 1.3, 'font:900 110px/1.1 Heebo;margin-top:-10px')}
-    ${rise('בין השיעורים', u, 1.6, 'font:600 48px Heebo;color:#ffffffcc;margin-top:14px')}</div>`;
+    ${rise('מגוון חוגים ופעילויות', u, 1.6, 'font:600 48px Heebo;color:#ffffffcc;margin-top:14px')}
+    ${rise('למצוא עניין · לבטא כישרון · להרגיש שייך', u, 3.6, `font:700 46px Heebo;color:${ACC};margin-top:40px`)}</div>`;
   $('layer').innerHTML = wrap(h, out);
 }
 // split layout: photos on the left, text column on the right
@@ -241,16 +219,6 @@ function sPhoto(it, u, d) {
 function bgPhoto(n, u, d, dim = .78) {
   return `<div class="ph" style="left:0;top:0;width:1920px;height:1080px"><img src="img/${n}_bg.jpg" style="transform:scale(${1.1 + .05 * u / d})"></div>` + shade(`rgba(9,14,28,${dim})`);
 }
-function sFinance(it, u, d) {
-  const out = eIn((u - (d - .3)) / .3);
-  const C = ['כסף ותקציב', 'צרכנות נבונה', 'בנקאות וחיסכון', 'יזמות', 'השקעות', 'תעסוקה ועתיד'];
-  let h = bgPhoto('finance01', u, d, .8);
-  h += `<div class="abs" style="right:160px;top:150px;text-align:right">${kicker('חינוך פיננסי', u, .05)}${rise('מה לומדים?', u, .2, 'font:900 110px/1.1 Heebo;margin-top:20px')}</div>`;
-  C.forEach((t, i) => { const col = i % 2, row = Math.floor(i / 2), a = u - .6 - i * .28, x = col ? 180 : 1000, y = 470 + row * 160;
-    h += `<div class="abs" style="left:${x}px;top:${y}px;width:740px;border-top:2px solid rgba(255,255,255,${.25 * clamp(a / .3)});padding-top:26px;display:flex;align-items:baseline;gap:30px;direction:rtl">
-      <div style="font:400 46px Heebo;color:${ACC};direction:ltr;opacity:${clamp(a / .3)}">${String(i + 1).padStart(2, '0')}</div>${rise(t, u, .6 + i * .28, 'font:800 70px/1.1 Heebo')}</div>`; });
-  $('layer').innerHTML = wrap(h, out);
-}
 const CY_ICON = {
   code: '<path d="M22 18L8 32l14 14M42 18l14 14-14 14M36 12L28 52"/>',
   lock: '<rect x="14" y="28" width="36" height="28" rx="5"/><path d="M22 28v-8a10 10 0 0120 0v8M32 38v8"/>',
@@ -258,9 +226,9 @@ const CY_ICON = {
   bulb: '<path d="M24 44c0-6-8-10-8-20a16 16 0 0132 0c0 10-8 14-8 20zM24 50h16M27 56h10"/>',
 };
 function sCyber(it, u, d) {
-  const out = eIn((u - (d - .3)) / .3), i = Math.min(3, Math.floor((u - .15) / 1.05)), lu = u - .15 - i * 1.05;
+  const out = eIn((u - (d - .3)) / .3), st = (d - .4) / 4, i = Math.min(3, Math.floor((u - .15) / st)), lu = u - .15 - i * st;
   const BG = ['cyber03', 'cyber04', 'cyber02', 'cyber05'];
-  let h = ph(BG[Math.max(0, i)], 0, 0, 1920, 1080, lu / 1.05, { z0: 1.12, z1: 1.04, dim: .72 });
+  let h = ph(BG[Math.max(0, i)], 0, 0, 1920, 1080, lu / st, { z0: 1.12, z1: 1.04, dim: .72 });
   h += `<div class="abs" style="right:160px;top:130px">${kicker('סייבר', u, 0)}</div>`;
   if (u > .15) { const [w, ic] = CYW[i];
     h += `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center">
@@ -279,47 +247,121 @@ function sDoor(it, u, d) {
   h += shade(`linear-gradient(0deg,rgba(7,9,15,${.85 * e}) 0%,rgba(7,9,15,${.2 * e}) 60%)`);
   h += `<div class="abs" style="left:0;width:1920px;top:${lerp(900, 760, e)}px;text-align:center">
     ${riseWords('יוצאים מהמסגרת', u, .5, .15, 'font:900 110px/1.1 Heebo;justify-content:center;text-shadow:0 6px 30px rgba(0,0,0,.5)', 1)}
-    ${rise('מהפנים אל החוץ', u, 2.6, 'font:600 52px Heebo;color:#ffffffd9;margin-top:10px')}</div>`;
+    ${rise('אל מחוץ לכיתה', u, 2.0, 'font:600 52px Heebo;color:#ffffffd9;margin-top:10px')}</div>`;
   $('layer').innerHTML = wrap(h, out);
 }
-function sMuseum(it, u, d) {
-  const out = eIn((u - (d - .3)) / .3);
-  const cols = [['היסטוריה', ['מסע העם היהודי לאורך הדורות', 'קהילות ובתי כנסת מרחבי העולם', 'הגירה, גלות ושיבה']],
-    ['אזרחות', ['זהות יהודית וישראלית', 'פלורליזם וקבלת השונה', 'חופש ביטוי: הומור ככלי לביקורת']]];
-  let h = bgPhoto('museum05', u, d, .8);
-  h += `<div class="abs" style="right:160px;top:130px;text-align:right">${kicker('מוזיאון אנו', u, .05)}${rise('איך זה מתחבר ללמידה?', u, .2, 'font:900 96px/1.1 Heebo;margin-top:20px')}</div>`;
-  h += `<div class="abs" style="left:959px;top:430px;width:2px;height:${480 * eOut((u - .6) / .8)}px;background:#ffffff33"></div>`;
-  cols.forEach(([ttl, pts], c) => { const x = c ? 160 : 1040, a0 = .7 + c * .5;
-    h += `<div class="abs" style="left:${x}px;top:430px;width:720px;text-align:right">${rise(ttl, u, a0, `font:900 80px/1.1 Heebo;color:${ACC}`)}
-      ${pts.map((p, i) => rise(p, u, a0 + .4 + i * .3, 'font:600 44px/1.3 Heebo;margin-top:30px;color:#ffffffe6')).join('')}</div>`; });
+// full-bleed word cut: a photo with one big word, used for lists the narration reads out
+function wordCut(n, w, lu, k, sz = 180) {
+  return ph(n, 0, 0, 1920, 1080, k, { z0: 1.16, z1: 1.06 }) + shade('radial-gradient(ellipse at 50% 55%,rgba(7,9,15,.45) 0%,rgba(7,9,15,.8) 100%)') +
+    `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;display:flex;align-items:center;justify-content:center;text-align:center">${rise(w, lu, 0, `font:900 ${sz}px/1.1 Heebo;letter-spacing:-3px`, .45)}</div>`;
+}
+function sCuts(it, u, d) {
+  const out = eIn((u - (d - .25)) / .25), off = it.narr[0][1];
+  let ci = -1; it.cuts.forEach(([a], i) => { if (u >= off + a) ci = i; });
+  let h;
+  if (ci < 0) {
+    h = ph(it.head[2], 0, 0, 1920, 1080, u / d, { z0: 1.12, z1: 1.04 }) + shade('linear-gradient(270deg,rgba(7,9,15,.85) 0%,rgba(7,9,15,.45) 60%,rgba(7,9,15,.2) 100%)');
+    h += `<div class="abs" style="right:150px;top:340px;text-align:right">${kicker('לכל תלמיד ותלמידה', u, .3)}
+      ${rise(it.head[0], u, .6, 'font:900 170px/1.05 Heebo;margin-top:24px;letter-spacing:-3px')}
+      ${rise(`<span style="color:${ACC}">${it.head[1]}</span>`, u, .85, 'font:900 170px/1.05 Heebo;letter-spacing:-3px')}</div>`;
+  } else {
+    const [a, w, n] = it.cuts[ci], lu = u - off - a, nx = it.cuts[ci + 1] ? it.cuts[ci + 1][0] : d - off;
+    h = wordCut(n, w, lu, lu / (nx - a), w.length > 8 ? 150 : 190);
+    h += `<div class="abs" style="left:960px;bottom:120px;transform:translateX(-50%);display:flex;gap:14px">${it.cuts.map((_, j) => `<div style="width:${j === ci ? 60 : 14}px;height:6px;border-radius:3px;background:${j <= ci ? ACC : '#ffffff44'}"></div>`).join('')}</div>`;
+  }
   $('layer').innerHTML = wrap(h, out);
 }
-function sOutro(it, u, d) {
-  let h = bgPhoto('cyber05', u, d, .84);
-  h += shade(`radial-gradient(ellipse at 50% 50%,transparent 30%,${INK} 100%)`);
-  h += `<div class="abs" style="left:0;width:1920px;top:200px;text-align:center">
-    ${rise('העתיד', u, .5, 'font:900 170px/1 Heebo;letter-spacing:-3px', .9)}
-    ${rise('כבר כאן...', u, 1.1, `font:400 80px/1.2 Heebo;color:${ACC};margin-top:6px`)}</div>`;
-  h += `<div class="abs" style="left:0;width:1920px;top:640px;display:flex;justify-content:center;align-items:center;gap:0">`;
+function sJourney(it, u, d) {
+  const out = eIn((u - (d - .3)) / .3), W = 1920 / 3, top = 300;
+  const G = [['g7', 'מחזקים שייכות ומגלים תחומי עניין', 'cooking09'], ['g8', 'מתכוננים לעולם המשתנה', 'cyber04'], ['g9', 'יוצאים אל העולם ובונים תמונת עתיד', 'museum06']];
+  let h = shade(`radial-gradient(ellipse at 50% 0%,#14203d,${INK} 70%)`);
+  h += `<div class="abs" style="left:0;width:1920px;top:${lerp(440, 90, eIO((u - 2.2) / .9))}px;text-align:center">
+    ${rise('המסע החינוכי שלנו', u, .3, 'font:900 110px/1.1 Heebo;letter-spacing:-2px', .8)}
+    ${rise('מותאם לכל שלב', u, .8, `font:600 50px Heebo;color:${ACC};margin-top:8px`)}</div>`;
+  G.forEach(([g, line, n], i) => { const a = u - it.at[i], x = 1920 - (i + 1) * W, on = a > -.05;
+    if (!on) return;
+    h += ph(n, x + 5, top, W - 10, 1080 - top, clamp(a / 6), { reveal: a / .7, from: 'b', z0: 1.15, z1: 1.04 });
+    h += `<div class="abs" style="left:${x + 5}px;top:${top}px;width:${W - 10}px;height:${1080 - top}px;background:linear-gradient(180deg,rgba(7,9,15,.1) 25%,rgba(7,9,15,.92) 100%);opacity:${clamp(a / .4)}"></div>`;
+    h += `<div class="abs" style="left:${x + 60}px;width:${W - 120}px;top:640px;text-align:right">
+      <div style="font:400 44px Heebo;color:${ACC};direction:ltr;text-align:right;opacity:${clamp((a - .2) / .3)}">${TH[g].num}</div>
+      ${rise(TH[g].name, a, .25, 'font:900 96px/1.1 Heebo;margin-top:4px')}
+      <div style="margin:18px 0">${bar(a, .5, 80)}</div>
+      ${rise(line, a, .6, 'font:600 40px/1.35 Heebo;color:#ffffffe0')}</div>`; });
+  $('layer').innerHTML = wrap(h, out);
+}
+function sTracks(it, u, d) {
+  let h = bgPhoto('cyber05', u, d, .84) + shade(`radial-gradient(ellipse at 50% 50%,transparent 30%,${INK} 100%)`);
+  h += `<div class="abs" style="left:0;width:1920px;top:210px;text-align:center">
+    ${rise('מקצועות המחר', u, .1, 'font:900 150px/1.05 Heebo;letter-spacing:-3px', .8)}
+    ${rise('ותוכניות מעוררות השראה', u, .55, `font:600 60px/1.2 Heebo;color:${ACC};margin-top:14px`)}</div>`;
+  h += `<div class="abs" style="left:0;width:1920px;top:640px;display:flex;justify-content:center;align-items:center">`;
   TRACKS.forEach((w, i) => { const a = u - PD[i], k = eOut5(a / .6);
     h += `${i ? `<div style="width:2px;height:${90 * clamp(a / .3)}px;background:#ffffff33;margin:0 46px"></div>` : ''}
       <div style="text-align:center;opacity:${clamp(a / .15)};transform:translateY(${(1 - k) * 50}px)">
         <div style="font:900 72px/1.1 Heebo;white-space:nowrap">${w}</div>
         <div style="margin:16px auto 0;width:${50 * eOut((a - .1) / .5)}px;height:5px;border-radius:3px;background:${ACC}"></div></div>`; });
-  h += `</div>`;
-  h += `<div class="abs" style="left:0;width:1920px;top:860px;text-align:center">${rise('מגמות עתיד בחטיבה העליונה', u, 6.2, 'font:600 44px Heebo;color:#ffffffb3')}</div>`;
+  $('layer').innerHTML = h + '</div>';
+}
+function sInnov(it, u, d) {
+  const out = eIn((u - (d - .3)) / .3), A = INNOV.a, s0 = A + INNOV.skills[0][0] - .3;
+  let h;
+  if (u < A) {
+    h = ph('cyber05', 0, 0, 1920, 1080, u / A, { z0: 1.14, z1: 1.04 }) + shade('linear-gradient(180deg,rgba(7,9,15,.5),rgba(7,9,15,.8))');
+    h += `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      ${rise('חדשנות', u, .3, 'font:900 190px/1.05 Heebo;letter-spacing:-3px', .8)}
+      ${rise(`<span style="color:${ACC}">ופדגוגיה</span>`, u, .55, 'font:900 190px/1.05 Heebo;letter-spacing:-3px', .8)}
+      ${rise('חלק מהדרך שלנו', u, 1.3, 'font:600 54px Heebo;margin-top:20px')}</div>`;
+  } else if (u < s0) {
+    const W = 1920 / 3, lu = u - A; h = shade(INK);
+    INNOV.panels.forEach(([a, lbl, n], i) => { const pa = lu - a, x = 1920 - (i + 1) * W; if (pa < -.05) return;
+      h += ph(n, x + 5, 0, W - 10, 1080, clamp(pa / 4), { reveal: pa / .6, from: 'b', z0: 1.15, z1: 1.05 });
+      h += `<div class="abs" style="left:${x + 5}px;top:0;width:${W - 10}px;height:1080px;background:linear-gradient(180deg,transparent 45%,rgba(7,9,15,.9) 100%)"></div>
+        <div class="abs" style="left:${x}px;width:${W}px;top:850px;text-align:center">${rise(lbl, pa, .2, 'font:900 80px/1.1 Heebo')}
+        <div style="margin:16px auto 0;width:${60 * eOut((pa - .4) / .5)}px;height:5px;border-radius:3px;background:${ACC}"></div></div>`; });
+  } else {
+    const lu = u - A; let si = 0; INNOV.skills.forEach(([a], i) => { if (lu >= a) si = i; });
+    const [a] = INNOV.skills[si], nx = INNOV.skills[si + 1] ? INNOV.skills[si + 1][0] : d - A;
+    h = photoSide([INNOV.skills[si][2]], Math.max(0, lu - a) + .6, nx - a + .6);
+    h += textSide(u, `${kicker('אנחנו מעודדים', u - s0, 0)}
+      <div style="margin-top:30px">${INNOV.skills.map(([sa, w], i) => { const on = lu >= sa;
+        return rise(w, lu, sa, `font:900 ${w.length > 12 ? 58 : 72}px/1.25 Heebo;color:${i === si ? '#fff' : '#ffffff80'}`, .5); }).join('')}</div>`);
+  }
+  $('layer').innerHTML = wrap(h, out);
+}
+function sCommunity(it, u, d) {
+  const A = COMM.a, lu = u - A, fin = A + COMM.fin[0][0] - .25;
+  let h;
+  if (u < A) {
+    h = ph('museum03', 0, 0, 1920, 1080, u / A, { z0: 1.14, z1: 1.04 }) + shade('linear-gradient(270deg,rgba(7,9,15,.88) 0%,rgba(7,9,15,.55) 55%,rgba(7,9,15,.25) 100%)');
+    h += `<div class="abs" style="right:150px;top:330px;text-align:right">${kicker('ולצד הלמידה', u, .3)}
+      ${rise('ערכים', u, .6, 'font:900 170px/1.05 Heebo;margin-top:24px;letter-spacing:-3px')}
+      ${rise(`<span style="color:${ACC}">וחיים משותפים</span>`, u, .9, 'font:900 130px/1.1 Heebo;letter-spacing:-2px')}</div>`;
+  } else if (u < fin) {
+    let wi = 0; COMM.words.forEach(([a], i) => { if (lu >= a) wi = i; });
+    const [a, w, n] = COMM.words[wi], nx = COMM.words[wi + 1] ? COMM.words[wi + 1][0] : fin - A;
+    h = wordCut(n, w, lu - a, (lu - a) / (nx - a), w.length > 8 ? 150 : 180);
+  } else {
+    const g = 8, k = (u - fin) / (d - fin), P = [['ballgames01', 760, 0, 1160, 640], ['ballgames08', 760, 648, 1160, 432], ['ballgames04', 0, 0, 372, 1080], ['cooking09', 380, 0, 372, 1080]];
+    h = shade(INK);
+    P.forEach(([n, x, y, w, hh], i) => { h += ph(n, x, y, w, hh, k, { reveal: (u - fin - i * .12) / .6, from: i < 2 ? 'r' : 'l', z0: 1.1, z1: 1.03, dim: .35 }); });
+    h += shade('rgba(7,9,15,.55)');
+    h += `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      ${rise('קהילה של', u - fin, .05, 'font:700 64px Heebo;text-shadow:0 4px 30px rgba(0,0,0,.6)')}
+      <div style="display:flex;gap:50px;margin-top:10px">${COMM.fin.map(([a, w]) => rise(w, lu, a, `font:900 150px/1.1 Heebo;color:${ACC};text-shadow:0 6px 40px rgba(0,0,0,.6)`, .5)).join('')}</div></div>`;
+  }
   $('layer').innerHTML = h;
   $('flash').style.opacity = .5 * eIn((u - (d - .3)) / .3);
 }
-const ENDP = ['pilates05', 'cooking08', 'ballgames03', 'art06'];
+const ENDP = ['pilates05', 'cooking02', 'ballgames03', 'art01'];
 function sEnd(it, u, d) {
   const sl = d / ENDP.length, i = Math.min(ENDP.length - 1, Math.floor(u / sl)), lu = u - i * sl;
   let h = (i ? ph(ENDP[i - 1], 0, 0, 1920, 1080, 1, { z0: 1.05, z1: 1.12 }) : '') + ph(ENDP[i], 0, 0, 1920, 1080, lu / sl, { op: i ? eIO(lu / .6) : 1, z0: 1.05, z1: 1.12 });
   h += shade('linear-gradient(180deg,rgba(7,9,15,.55) 0%,rgba(7,9,15,.82) 100%)');
   h += `<div class="abs" style="left:0;width:1920px;top:480px;text-align:center">
     ${rise('חטיבת הנעורים', u, .4, 'font:900 150px/1.05 Heebo;letter-spacing:-2px', .9)}
+    ${rise('אורט אפרידר', u, .9, `font:700 56px Heebo;color:${ACC};margin-top:6px`)}
     <div style="margin:24px auto;width:${140 * eOut((u - 1) / .6)}px;height:6px;border-radius:3px;background:${ACC}"></div>
-    ${rise('כאן כל תלמיד מוצא את הדרך שלו', u, 1.2, 'font:600 56px Heebo;color:#ffffffe6')}</div>`;
+    ${riseWords('כאן צומחים, חולמים ובונים עתיד', u, 2.8, .22, 'font:700 60px Heebo;justify-content:center', 4)}</div>`;
   $('layer').innerHTML = h;
   $('fade').style.opacity = eIn((u - (d - 1.1)) / 1.1);
 }
@@ -335,9 +377,9 @@ async function render(t) {
   const it = items.find(x => t >= x.start && t < x.start + x.dur) || items.at(-1), u = t - it.start, d = it.dur;
   $('fade').style.opacity = 0; $('flash').style.opacity = 0;
   $('grain').style.transform = `translate(${Math.floor(Math.random() * 200) - 100}px,${Math.floor(Math.random() * 200) - 100}px)`;
-  ({ apple: () => sApple(u), hello: () => sHello(u, d), schedule: () => sSchedule(u, d), day: () => sDay(it, u, d), title: () => sTitle(it, u, d), wall: () => sWall(it, u, d),
-    clubopen: () => sClubOpen(it, u, d), club: () => sClub(it, u, d), photo: () => sPhoto(it, u, d), finance: () => sFinance(it, u, d), cyber: () => sCyber(it, u, d),
-    door: () => sDoor(it, u, d), museum: () => sMuseum(it, u, d), outro: () => sOutro(it, u, d), end: () => sEnd(it, u, d) })[it.type]();
+  ({ apple: () => sApple(u), hello: () => sHello(u, d), title: () => sTitle(it, u, d),
+    clubopen: () => sClubOpen(it, u, d), club: () => sClub(it, u, d), photo: () => sPhoto(it, u, d), cyber: () => sCyber(it, u, d),
+    door: () => sDoor(it, u, d), tracks: () => sTracks(it, u, d), innov: () => sInnov(it, u, d), community: () => sCommunity(it, u, d), cuts: () => sCuts(it, u, d), journey: () => sJourney(it, u, d), end: () => sEnd(it, u, d) })[it.type]();
   await Promise.all([...document.images].map(i => i.complete ? 0 : i.decode().catch(() => 0)));
   drawChrome(it, u);
 }

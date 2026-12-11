@@ -18,9 +18,11 @@ def grade(a):
     a = a * (1 - .16 * hl) + np.array([1, .88, .7], np.float32) * .16 * hl            # warm highlights
     a = a * .97 + .015                                                               # lifted blacks, softer whites
     return (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)
-for n in DIMS:
+def run():
+  for n in DIMS:
     im = Image.fromarray(grade(np.asarray(Image.open(f'img/{n}.jpg').convert('RGB'))))
     im.save(f'img/g/{n}.jpg', quality=90)
     sm = im.copy(); sm.thumbnail((420, 420)); sm.save(f'img/g/{n}_sm.jpg', quality=84)
     b = im.copy(); b.thumbnail((480, 480)); b = ImageEnhance.Brightness(b.filter(ImageFilter.GaussianBlur(14))).enhance(.55); b.save(f'img/g/{n}_bg.jpg', quality=80)
-print('graded', len(DIMS))
+  print('graded', len(DIMS))
+if __name__ == '__main__': run()

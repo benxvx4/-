@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="fonts/heebo.css" rel="stylesheet">
+<script src="img/dims.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#07090f;font-family:Heebo,sans-serif;color:#fff}
+.abs{position:absolute}
+.full{position:absolute;inset:0}
+.ph{position:absolute;overflow:hidden;background:#111}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ln{display:block;overflow:hidden;padding:0 .08em .12em}
+.ln>span{display:inline-block}
+.kick{font:700 34px Heebo;letter-spacing:.5px;display:flex;align-items:center;gap:18px}
+.kick i{display:block;height:4px;width:70px;border-radius:2px}
+#grain{position:absolute;inset:-200px;opacity:.06;mix-blend-mode:overlay;pointer-events:none}
+#logo{position:absolute;left:48px;top:40px;padding:8px 14px;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3);transform-origin:0 0}#logo img{display:block;width:200px;height:auto}
+</style>
+</head>
+<body>
+<div class="full" id="layer"></div>
+<svg id="road" class="abs" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px;overflow:visible"><path id="roadp" fill="none" stroke="#ffc83d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 10px rgba(255,200,61,.55))"/></svg>
+<svg width="0" height="0" style="position:absolute"><path id="meas"/></svg>
+<div id="logo"><img src="photos/logo/logo.png"></div>
+<canvas id="grain" width="512" height="512"></canvas>
+<div class="full" id="flash" style="background:#fff;opacity:0"></div>
+<div class="full" id="fade" style="background:#000;opacity:0"></div>
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eOut = k => 1 - Math.pow(1 - clamp(k), 3);
+const eOut5 = k => 1 - Math.pow(1 - clamp(k), 5);
+const eIn = k => Math.pow(clamp(k), 3);
+const eIO = k => { k = clamp(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+{ const g = $('grain').getContext('2d'), d = g.createImageData(512, 512); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); $('grain').style.width = '2320px'; $('grain').style.height = '1480px'; }
+
+// one palette for the whole film
+const ACC = '#ffc83d', INK = '#0a0f1c', NAVY = '#0d1a33';
+const TH = {
+  intro: {},
+  g7: { name: 'שכבה ז׳', tag: 'בוחרים, מתנסים ומגלים חוזקות', num: '01', ph: 'ballgames06' },
+  g8: { name: 'שכבה ח׳', tag: 'העתיד כבר כאן', num: '02', ph: 'cyber05' },
+  g9: { name: 'שכבה ט׳', tag: 'יוצאים אל העולם', num: '03', ph: 'museum03' },
+};
+// [name, sub, photos]
+const CLUBS = [
+  ['בישול', 'מבשלים, טועמים ונהנים ביחד', ['cooking02', 'cooking01']],
+  ['אומנות', 'צבע, דמיון וביטוי אישי', ['art05', 'art04']],
+  ['D.J', 'מיקסים, ביטים ומוזיקה', ['dj01', 'dj03']],
+  ['עיצוב ואופנה', 'מרעיון על הנייר לבגד עם סטייל', ['fashion02', 'fashion05']],
+  ['כדורגל', 'משחק, צוות וביטחון עצמי', ['football02', 'football01']],
+  ['פילאטיס', 'גמישות, כוח ושקט פנימי', ['pilates06', 'pilates04']],
+  ['פינג פונג', 'ריכוז, מהירות והרבה כיף', ['pingpong01', 'pingpong02']],
+  ['זומבה', 'קצב, אנרגיה ותנועה', ['dance03', 'dance01']],
+  ['MMA', 'משמעת, כבוד וכוח פנימי', ['mma03', 'mma02']],
+  ['מחול', 'תנועה, הבעה וביטוי עצמי', ['dance02', 'pilates02']],
+];
+const TRACKS = ['720', 'גשרים', 'גשרים פלוס', 'סייבר', 'מדעי המחשב'];
+const FOCUS = { football01: '50% 30%', football02: '50% 28%', cooking02: '50% 55%', cooking01: '50% 60%', museum03: '50% 40%', ballgames04: '50% 40%' };
+
+// The narration drives the cut: each scene is in seconds, and narr: [[clip, offset in scene]] places the voice.
+const BEAT = 60 / 122;
+const items = []; let T = 0; const sfx = [], NARR = [];
+const add = (o, sec) => { o.start = T; o.dur = sec; items.push(o); (o.narr || []).forEach(([n, off]) => NARR.push([n, +(T + off).toFixed(2)])); T += sec; return o; };
+const APPLE = [['איך', 0, 1.5], ['נראית', 1.5, 1.5], ['הדרך', 3, 2], ['שלנו', 5, 2], ['בחטיבת', 7, 2.5], ['הנעורים?', 9.5, 5.5]];
+add({ type: 'apple', th: 'intro' }, 16 * BEAT);
+add({ type: 'hello', th: 'intro', narr: [[1, .35]] }, 5.0);
+// "עולם של אפשרויות: דרך ארץ, מצוינות, צמיחה והתפתחות"
+add({ type: 'cuts', th: 'intro', narr: [[2, .2]], head: ['עולם של', 'אפשרויות', 'ballgames08'],
+  cuts: [[3.6, 'דרך ארץ', 'museum02'], [4.45, 'מצוינות', 'cyber03'], [5.35, 'צמיחה והתפתחות', 'pilates04']] }, 7.4);
+add({ type: 'journey', th: 'intro', narr: [[3, .2], [4, 3.0], [5, 6.7]], at: [3.0, 6.7, 9.7] }, 13.3);
+add({ type: 'title', th: 'g7', gi: 0, narr: [[6, .5]] }, 5.4);
+add({ type: 'clubopen', th: 'g7', gi: 0, narr: [[7, .3]] }, 7.6);
+const CLUB_D = [2.9, 2.9, 2.6, 2.6, 2.4, 2.4, 2.0, 2.0, 1.8, 1.9];
+CLUBS.forEach((c, i) => add({ type: 'club', th: 'g7', gi: 0, c, ci: i }, CLUB_D[i]));
+add({ type: 'title', th: 'g8', gi: 1, narr: [[8, .3]] }, 2.6);
+add({ type: 'photo', th: 'g8', gi: 1, ph: ['cyber06', 'cyber01'], ttl: 'סייבר', sub: 'ואבטחת מידע', st: [] }, 2.7);
+add({ type: 'photo', th: 'g8', gi: 1, ph: ['finance03', 'finance01'], ttl: 'חינוך פיננסי', sub: 'אחריות ויכולת לקבל החלטות', st: ['תקציב', 'חיסכון', 'השקעה'] }, 5.0);
+add({ type: 'cyber', th: 'g8', gi: 1 }, 3.6);
+add({ type: 'title', th: 'g9', gi: 2 }, 2.8);
+add({ type: 'door', th: 'g9', gi: 2, narr: [[9, .3]] }, 4.0);
+add({ type: 'photo', th: 'g9', gi: 2, ph: ['museum06', 'museum01'], ttl: 'מוזיאון אנו', sub: 'פוגשים עולמות חדשים', st: ['יוזמה', 'מנהיגות'], narr: [[10, .2]] }, 3.8);
+add({ type: 'tracks', th: 'intro' }, 6.0);
+add({ type: 'innov', th: 'intro', narr: [[11, .3], [12, 3.4]] }, 13.4);
+add({ type: 'community', th: 'intro', narr: [[13, .3], [14, 4.6]] }, 13.0);
+add({ type: 'end', th: 'intro', narr: [[15, .4], [16, 2.8]] }, 7.6);
+const TOTAL = T;
+const PD = [1.5, 2.0, 2.5, 3.0, 3.5];
+const CYW = [['קוד', 'code'], ['הצפנה', 'lock'], ['רשתות', 'net'], ['חשיבה לוגית', 'bulb']];
+const INNOV = { a: 3.4, panels: [[0, 'תוכניות', 'cyber02'], [1.1, 'מרחבי למידה', 'cyber05'], [2.1, 'כלים מגוונים', 'art06']],
+  skills: [[4.1, 'סקרנות', 'art03'], [4.86, 'יצירתיות', 'fashion05'], [5.79, 'חשיבה ביקורתית', 'finance04'], [6.97, 'עצמאות', 'cooking06'], [7.69, 'מיומנויות לעולם העתיד', 'cyber04']] };
+const COMM = { a: 4.6, words: [[0, 'מעורבות חברתית', 'ballgames05'], [1.3, 'טיולים', 'museum05'], [2.0, 'סיורים', 'museum01'], [2.7, 'ימי גיבוש', 'ballgames02'], [3.6, 'הנהגת תלמידים', 'ballgames07']],
+  fin: [[5.6, 'שייכות'], [6.0, 'אחריות'], [6.45, 'נתינה']] };
+for (const it of items) {
+  if (it.type !== 'club' && it.type !== 'apple') sfx.push({ t: it.start, k: 'whoosh' });
+  if (it.type === 'club') { sfx.push({ t: it.start, k: 'swish' }); if (it.ci % 3 === 1) sfx.push({ t: it.start + it.dur * .5, k: 'tick' }); }
+  if (it.type === 'title') sfx.push({ t: it.start - 1.3, k: 'rise' });
+  if (it.type === 'cyber') CYW.forEach((w, i) => sfx.push({ t: it.start + .15 + i * (it.dur - .4) / 4, k: 'tick' }));
+  if (it.type === 'tracks') PD.forEach(x => sfx.push({ t: it.start + x, k: 'pop' }));
+  if (it.type === 'cuts') it.cuts.forEach(([a]) => sfx.push({ t: it.start + .2 + a, k: 'tick' }));
+  if (it.type === 'journey') it.at.forEach(a => sfx.push({ t: it.start + a, k: 'swish' }));
+}
+APPLE.forEach(([w, b]) => sfx.push({ t: b * BEAT, k: 'tick' }));
+const OUTRO_I = items.find(x => x.type === 'community');
+const HUSH = [[items.find(x => x.type === 'end').start + 2.15, .75]];
+window.TIMING = { hush: HUSH, scenes: items.map(x => [x.type + (x.c ? ':' + x.c[0] : x.ttl ? ':' + x.ttl : x.th ? ':' + x.th : ''), +x.start.toFixed(2), +x.dur.toFixed(2)]), total: TOTAL, sfx, narr: NARR, apple: 16, drop: items[1].start, outro: OUTRO_I.start };
+
+// ---------- building blocks ----------
+const isPortrait = n => DIMS[n][0] / DIMS[n][1] < 1;
+// photo panel with slow push-in; reveal = 0..1 wipe from the right edge
+function ph(n, x, y, w, h, k, opt = {}) {
+  const { reveal = 1, op = 1, dim = 0, from = 'r', z0 = 1.04, z1 = 1.14, dx = 0 } = opt;
+  const r = eOut5(reveal), clip = from === 'r' ? `inset(0 0 0 ${(1 - r) * 100}%)` : from === 'l' ? `inset(0 ${(1 - r) * 100}% 0 0)` : from === 'b' ? `inset(${(1 - r) * 100}% 0 0 0)` : 'none';
+  return `<div class="ph" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;clip-path:${clip};opacity:${op}"><img src="img/g/${n}.jpg" style="object-position:${FOCUS[n] || '50% 50%'};transform:scale(${lerp(z0, z1, clamp(k))}) translateX(${dx * k}px)">${dim ? `<div class="full" style="background:rgba(5,8,16,${dim})"></div>` : ''}</div>`;
+}
+// a line of text that rises out of a mask
+function rise(txt, u, a0, style = '', dur = .7) {
+  const k = eOut5((u - a0) / dur);
+  return `<div class="ln" style="${style}"><span style="transform:translateY(${(1 - k) * 110}%);opacity:${clamp((u - a0) / .15)}">${txt}</span></div>`;
+}
+// same, word by word, on one baseline
+function riseWords(txt, u, a0, step, style = '', hi = -1) {
+  return `<div style="${style};display:flex;flex-wrap:wrap;gap:0 .26em">${txt.split(' ').map((w, i) => { const k = eOut5((u - a0 - i * step) / .7);
+    return `<span class="ln" style="padding:0 0 .12em"><span style="transform:translateY(${(1 - k) * 110}%);opacity:${clamp((u - a0 - i * step) / .15)};${i === hi ? `color:${ACC}` : ''}">${w}</span></span>`; }).join('')}</div>`;
+}
+// anchor for the path line: where it comes to rest in this scene (t = when it arrives)
+const anc = (t, w, css = '') => `<div class="anc" data-t="${t}" style="height:7px;width:${w}px;${css}"></div>`;
+const bar = (u, a0, w = 120) => anc(a0, w * 1.6, 'margin-left:auto');
+const kicker = (txt, u, a0) => `<div class="kick" style="color:${ACC};opacity:${clamp((u - a0) / .3)}"><i style="background:${ACC};width:${70 * eOut((u - a0) / .6)}px"></i>${txt}</div>`;
+const shade = (css) => `<div class="full" style="background:${css}"></div>`;
+const wrap = (h, out = 0) => `<div class="full" style="opacity:${1 - out}">${h}</div>`;
+
+// ---------- scenes ----------
+function sApple(u) {
+  const bt = u / BEAT; let h = shade(`radial-gradient(ellipse at 50% 45%,#141a2b 0%,${INK} 70%)`);
+  for (const [w, b0, len] of APPLE) {
+    const a = (bt - b0) * BEAT, d = len * BEAT; if (a < -.05 || a > d) continue;
+    const last = w === 'הנעורים?';
+    const kin = eOut(a / .4), kout = last ? eIn((a - (d - .45)) / .45) : eIn((a - (d - .16)) / .16);
+    const sc = (last ? lerp(1.14, 1, kin) + a * .012 : lerp(1.18, 1, kin)) * (1 - kout * .05);
+    const fill = last ? `background:linear-gradient(90deg,#fff 0%,${ACC} 100%);-webkit-background-clip:text;background-clip:text;color:transparent;` : 'color:#fff;';
+    h += `<div class="abs" style="left:0;width:1920px;top:400px;text-align:center;font:900 ${last ? 230 : 200}px/1.15 Heebo;letter-spacing:-4px;${fill}opacity:${kin * (1 - kout)};filter:blur(${(1 - kin) * 16 + kout * 12}px);transform:scale(${sc})">${w}</div>`;
+  }
+  $('layer').innerHTML = h;
+}
+const HELLO = ['ballgames01', 'cooking08', 'art05', 'dance02', 'pingpong01', 'fashion02'];
+function sHello(u, d) {
+  const out = eIn((u - (d - .3)) / .3), i = Math.min(HELLO.length - 1, Math.floor(u / (BEAT * 2))), lu = u - i * BEAT * 2;
+  const zt = d - .85, z = eIn((u - zt) / .85);
+  let h = bgPhoto(HELLO[i], u, d, .86);
+  h += `<div class="abs" style="left:0;width:1920px;top:400px;text-align:center">
+    ${fillText('חטיבת הנעורים', HELLO[i], u, .2, 'font:900 250px/1.15 Heebo;letter-spacing:-5px', 1 + z * 16, '47% 55%', lu / (BEAT * 2))}
+    <div style="opacity:${1 - z}">${anc(.9, 260, 'margin:34px auto 0')}
+    ${rise('אורט אפרידר רונסון · אשקלון', u, 1.1, `font:700 56px Heebo;color:#fff;margin-top:26px`)}</div></div>`;
+  h += ph(HELLO[i], 0, 0, 1920, 1080, 1, { op: eIn((u - zt - .35) / .5), z0: 1.3, z1: 1.3 });
+  $('layer').innerHTML = h;
+  $('flash').style.opacity = .7 * (1 - clamp(u / .3));
+}
+function sTitle(it, u, d) {
+  const G = TH[it.th], out = eIn((u - (d - .35)) / .35);
+  const zt = d - .7, z = eIn((u - zt) / .7);
+  let h = bgPhoto(G.ph, u, d, .86);
+  h += `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    <div style="font:400 150px/1 Heebo;color:${ACC};direction:ltr;letter-spacing:6px;opacity:${clamp((u - .1) / .4)};transform:translateY(${(1 - eOut5((u - .1) / .8)) * 40}px)">${G.num}</div>
+    ${fillText(G.name, G.ph, u, .25, 'font:900 300px/1.1 Heebo;margin-top:0;letter-spacing:-5px', 1 + z * 18, '50% 52%', u / d)}
+    <div style="opacity:${1 - z * 2}">${anc(.7, 300, 'margin:22px auto 30px')}
+    ${riseWords(G.tag, u, Math.min(1, d * .3), .09, 'font:700 54px Heebo;justify-content:center')}</div></div>`;
+  h += ph(G.ph, 0, 0, 1920, 1080, 1, { op: eIn((u - zt - .25) / .45), z0: 1.25, z1: 1.25 });
+  $('layer').innerHTML = h;
+  // black dip in
+  $('fade').style.opacity = 1 - eOut(u / .45);
+}
+// text whose letters are windows onto a photo; sc > 1 flies the camera into a letter
+function fillText(txt, n, u, a0, style, sc = 1, org = '50% 50%', k = 0) {
+  const r = eOut5((u - a0) / .9);
+  return `<div style="${style};display:inline-block;background:url(img/g/${n}.jpg) ${FOCUS[n] || '50% 45%'}/cover;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px rgba(255,255,255,.7);white-space:nowrap;padding:0 .1em;
+    clip-path:inset(${(1 - r) * 100}% 0 0 0);transform:translateY(${(1 - r) * 60}px) scale(${sc * (1.04 - .04 * clamp(k))});transform-origin:${org};filter:brightness(1.25) contrast(1.05)">${txt}</div>`;
+}
+function sClubOpen(it, u, d) {
+  const out = eIn((u - (d - .3)) / .3), W = 384, H = 540;
+  let h = shade(INK);
+  CLUBS.forEach(([nm, , p], i) => { const c = i % 5, r = Math.floor(i / 5), a = u - .05 - (c + r) * .08;
+    h += ph(p[0], 1920 - (c + 1) * W + 3, r * H + 3, W - 6, H - 6, u / d, { reveal: a / .6, from: r ? 'b' : 'r', dim: .25 }); });
+  const dk = eOut((u - .9) / .5);
+  h += shade(`rgba(7,9,15,${.62 * dk})`);
+  h += `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <div style="font:900 300px/1 Heebo;color:${ACC};direction:ltr;opacity:${clamp((u - 1) / .3)};transform:scale(${lerp(1.2, 1, eOut5((u - 1) / .8))})">${Math.round(CLUBS.length * eOut((u - 1) / 1))}</div>
+    ${rise('חוגים לבחירה', u, 1.3, 'font:900 110px/1.1 Heebo;margin-top:-10px')}${anc(1.5, 300, 'margin:10px auto 0')}
+    ${rise('מגוון חוגים ופעילויות', u, 1.6, 'font:600 48px Heebo;color:#ffffffcc;margin-top:14px')}
+    ${rise('למצוא עניין · לבטא כישרון · להרגיש שייך', u, 3.6, `font:700 46px Heebo;color:${ACC};margin-top:40px`)}</div>`;
+  $('layer').innerHTML = wrap(h, out);
+}
+// split layout: photos on the left, text column on the right
+const PW = 1060;
+function photoSide(list, u, d, dir = 1) {
+  const k = u / d;
+  if (list.length > 1 && list.every(isPortrait)) {
+    const w = (PW - 8) / 2;
+    return ph(list[0], PW - w, 0, w, 1080, k, { reveal: u / .6, z0: 1.1, z1: 1.02 }) + ph(list[1], 0, 0, w, 1080, k, { reveal: (u - .22) / .6, from: 'b', z0: 1.02, z1: 1.1 });
+  }
+  const sw = d * .52, a2 = u - sw;
+  let h = ph(list[0], 0, 0, PW, 1080, k, { reveal: u / .6, z0: 1.06, z1: 1.16, dx: -20 * dir });
+  if (list[1]) h += ph(list[1], 0, 0, PW, 1080, clamp(a2 / (d - sw)), { reveal: a2 / .55, from: 'r', z0: 1.14, z1: 1.05 });
+  return h;
+}
+function textSide(u, inner) {
+  return `<div class="abs" style="left:${PW}px;top:0;width:${1920 - PW}px;height:1080px;background:${NAVY}"></div>
+    <div class="abs" style="left:${PW - 220}px;top:0;width:220px;height:1080px;background:linear-gradient(90deg,transparent,${NAVY}cc)"></div>
+    <div class="abs" style="left:${PW + 90}px;width:${1920 - PW - 190}px;top:0;height:1080px;display:flex;flex-direction:column;justify-content:center;text-align:right">${inner}</div>`;
+}
+function sClub(it, u, d) {
+  const [nm, sub, p] = it.c, out = eIn((u - (d - .15)) / .15), L = it.ci % 3, half = d * .5, sw = u >= half;
+  const num = `<div style="font:400 44px Heebo;direction:ltr;color:${ACC}">${String(it.ci + 1).padStart(2, '0')}<span style="opacity:.45"> / ${CLUBS.length}</span></div>`;
+  let h;
+  if (L === 0) {            // split: photos left, text column right
+    const fs = nm.length > 8 ? 112 : nm.length > 5 ? 140 : 170;
+    h = photoSide(p, u, d, it.ci % 2 ? -1 : 1);
+    h += textSide(u, `<div style="text-align:right;opacity:${clamp(u / .3)}">${num}</div>
+      ${rise(nm, u, .12, `font:900 ${fs}px/1.08 Heebo;margin-top:18px;letter-spacing:-2px`)}
+      <div style="margin:28px 0 26px">${bar(u, .3, 110)}</div>
+      ${rise(sub, u, .4, 'font:600 44px/1.35 Heebo;color:#ffffffd9;white-space:normal')}`);
+  } else if (L === 1) {     // full bleed, the name runs across the frame, hard cut to the 2nd photo on the beat
+    const n = sw ? p[1] : p[0], lu = sw ? u - half : u;
+    h = ph(n, 0, 0, 1920, 1080, lu / half, { z0: sw ? 1.18 : 1.06, z1: sw ? 1.1 : 1.14 });
+    h += shade('linear-gradient(0deg,rgba(7,9,15,.85) 0%,rgba(7,9,15,.15) 55%,rgba(7,9,15,.35) 100%)');
+    h += `<div class="abs" style="left:0;top:560px;width:1920px;white-space:nowrap;text-align:center;font:900 ${nm.length > 8 ? 230 : 290}px/1 Heebo;letter-spacing:-6px;
+      transform:translateX(${lerp(-260, 260, u / d)}px);opacity:${clamp(u / .12)};text-shadow:0 10px 60px rgba(0,0,0,.45)">${nm}</div>`;
+    h += `<div class="abs" style="right:120px;top:120px;text-align:right;opacity:${clamp(u / .3)}">${num}</div>
+      <div class="abs" style="right:120px;top:900px;text-align:right">${anc(.3, 200, 'margin:0 0 22px auto')}${rise(sub, u, .35, 'font:600 44px Heebo;color:#ffffffe6')}</div>`;
+    h += `<div class="full" style="background:#fff;opacity:${sw ? .55 * (1 - clamp((u - half) / .1)) : 0}"></div>`;
+  } else {                  // triptych: two photos with a yellow name column between them
+    const cw = 560, pw = (1920 - cw) / 2, k = eOut5(u / .55);
+    h = ph(p[0], 1920 - pw, 0, pw, 1080, u / d, { reveal: u / .5, from: 'b', z0: 1.12, z1: 1.03 });
+    h += ph(p[1] || p[0], 0, 0, pw, 1080, u / d, { reveal: (u - .12) / .5, from: 'b', z0: 1.03, z1: 1.12 });
+    h += `<div class="abs" style="left:${pw}px;top:0;width:${cw}px;height:1080px;background:${ACC};color:${INK};clip-path:inset(${(1 - k) * 100}% 0 0 0);
+      display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 50px">
+      <div style="font:400 40px Heebo;direction:ltr;opacity:.7">${String(it.ci + 1).padStart(2, '0')} / ${CLUBS.length}</div>
+      ${rise(nm, u, .15, `font:900 ${nm.length > 8 ? 96 : 130}px/1.05 Heebo;margin-top:16px;letter-spacing:-2px`)}
+      ${rise(sub, u, .35, 'font:700 38px/1.3 Heebo;margin-top:26px;white-space:normal')}</div>`;
+  }
+  $('layer').innerHTML = h + `<div class="full" style="background:#000;opacity:${out * .3}"></div>`;
+}
+function sPhoto(it, u, d) {
+  const out = eIn((u - (d - .3)) / .3), G = TH[it.th];
+  let h = photoSide(it.ph, u, d);
+  h += textSide(u, `${kicker(G.name, u, .1)}
+    ${rise(it.ttl, u, .25, `font:900 ${it.ttl.length > 8 ? 120 : 150}px/1.08 Heebo;margin-top:26px;letter-spacing:-2px`)}
+    ${anc(.4, 200, 'margin:24px 0 0 auto')}
+    ${rise(it.sub, u, .55, 'font:600 46px/1.35 Heebo;color:#ffffffd9;margin-top:22px')}
+    <div style="display:flex;gap:16px;margin-top:54px;flex-wrap:wrap">${it.st.map((w, i) => { const a = u - 1.2 - i * .2;
+      return `<div style="padding:10px 30px 14px;border:2px solid ${ACC};border-radius:999px;font:700 38px Heebo;color:${ACC};opacity:${clamp(a / .2)};transform:translateY(${(1 - eOut5(a / .6)) * 30}px)">${w}</div>`; }).join('')}</div>`);
+  $('layer').innerHTML = wrap(h, out);
+}
+function bgPhoto(n, u, d, dim = .78) {
+  return `<div class="ph" style="left:0;top:0;width:1920px;height:1080px"><img src="img/g/${n}_bg.jpg" style="transform:scale(${1.1 + .05 * u / d})"></div>` + shade(`rgba(9,14,28,${dim})`);
+}
+const CY_ICON = {
+  code: '<path d="M22 18L8 32l14 14M42 18l14 14-14 14M36 12L28 52"/>',
+  lock: '<rect x="14" y="28" width="36" height="28" rx="5"/><path d="M22 28v-8a10 10 0 0120 0v8M32 38v8"/>',
+  net: '<circle cx="32" cy="12" r="6"/><circle cx="12" cy="50" r="6"/><circle cx="52" cy="50" r="6"/><path d="M32 18v12M32 30L14 45M32 30l18 15"/>',
+  bulb: '<path d="M24 44c0-6-8-10-8-20a16 16 0 0132 0c0 10-8 14-8 20zM24 50h16M27 56h10"/>',
+};
+function sCyber(it, u, d) {
+  const out = eIn((u - (d - .3)) / .3), st = (d - .4) / 4, i = Math.min(3, Math.floor((u - .15) / st)), lu = u - .15 - i * st;
+  const BG = ['cyber03', 'cyber04', 'cyber02', 'cyber05'];
+  let h = ph(BG[Math.max(0, i)], 0, 0, 1920, 1080, lu / st, { z0: 1.12, z1: 1.04, dim: .72 });
+  h += `<div class="abs" style="right:160px;top:130px">${kicker('סייבר', u, 0)}</div>`;
+  if (u > .15) { const [w, ic] = CYW[i];
+    h += `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <svg viewBox="0 0 64 64" width="120" height="120" fill="none" stroke="${ACC}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:${clamp(lu / .2)};transform:scale(${lerp(.7, 1, eOut5(lu / .5))})">${CY_ICON[ic]}</svg>
+      ${rise(w, lu, .05, 'font:900 190px/1.1 Heebo;margin-top:20px;letter-spacing:-3px', .5)}</div>`;
+    h += `<div class="abs" style="left:960px;bottom:120px;transform:translateX(-50%);display:flex;gap:14px">${CYW.map((_, j) => `<div style="width:${j === i ? 60 : 14}px;height:6px;border-radius:3px;background:${j <= i ? ACC : '#ffffff44'}"></div>`).join('')}</div>`; }
+  $('layer').innerHTML = wrap(h, out);
+}
+function sDoor(it, u, d) {
+  const out = eIn((u - (d - .3)) / .3), e = eIO((u - 1.3) / 1.3);
+  const fw = 620, fh = 760, x = lerp(960 - fw / 2, 0, e), y = lerp(540 - fh / 2 - 40, 0, e), w = lerp(fw, 1920, e), hh = lerp(fh, 1080, e);
+  let h = shade(`radial-gradient(ellipse at 50% 45%,#16203a,${INK} 70%)`);
+  // the frame stays where it was, the picture breaks out of it
+  h += ph('museum04', x, y, w, hh, u / d, { reveal: u / .7, from: 'b', z0: 1.2, z1: 1.02 });
+  h += `<div class="abs" style="left:${960 - fw / 2 - 18}px;top:${540 - fh / 2 - 58}px;width:${fw + 36}px;height:${fh + 36}px;border:8px solid #fff;opacity:${clamp(u / .4) * (1 - eIn((u - 2) / .8))}"></div>`;
+  h += shade(`linear-gradient(0deg,rgba(7,9,15,${.85 * e}) 0%,rgba(7,9,15,${.2 * e}) 60%)`);
+  h += `<div class="abs" style="left:0;width:1920px;top:${lerp(900, 760, e)}px;text-align:center">
+    ${riseWords('יוצאים מהמסגרת', u, .5, .15, 'font:900 110px/1.1 Heebo;justify-content:center;text-shadow:0 6px 30px rgba(0,0,0,.5)', 1)}
+    ${rise('אל מחוץ לכיתה', u, 2.0, 'font:600 52px Heebo;color:#ffffffd9;margin-top:10px')}${anc(2.2, 340, 'margin:20px auto 0')}</div>`;
+  $('layer').innerHTML = wrap(h, out);
+}
+// full-bleed word cut: a photo with one big word, used for lists the narration reads out
+function wordCut(n, w, lu, k, sz = 180) {
+  return ph(n, 0, 0, 1920, 1080, k, { z0: 1.16, z1: 1.06 }) + shade('radial-gradient(ellipse at 50% 55%,rgba(7,9,15,.45) 0%,rgba(7,9,15,.8) 100%)') +
+    `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;display:flex;align-items:center;justify-content:center;text-align:center">${rise(w, lu, 0, `font:900 ${sz}px/1.1 Heebo;letter-spacing:-3px`, .45)}</div>`;
+}
+function sCuts(it, u, d) {
+  const out = eIn((u - (d - .25)) / .25), off = it.narr[0][1];
+  let ci = -1; it.cuts.forEach(([a], i) => { if (u >= off + a) ci = i; });
+  let h;
+  if (ci < 0) {
+    h = ph(it.head[2], 0, 0, 1920, 1080, u / d, { z0: 1.12, z1: 1.04 }) + shade('linear-gradient(270deg,rgba(7,9,15,.85) 0%,rgba(7,9,15,.45) 60%,rgba(7,9,15,.2) 100%)');
+    h += `<div class="abs" style="right:150px;top:340px;text-align:right">${kicker('לכל תלמיד ותלמידה', u, .3)}
+      ${rise(it.head[0], u, .6, 'font:900 170px/1.05 Heebo;margin-top:24px;letter-spacing:-3px')}
+      ${rise(`<span style="color:${ACC}">${it.head[1]}</span>`, u, .85, 'font:900 170px/1.05 Heebo;letter-spacing:-3px')}${anc(1.0, 420, 'margin:24px 0 0 auto')}</div>`;
+  } else {
+    const [a, w, n] = it.cuts[ci], lu = u - off - a, nx = it.cuts[ci + 1] ? it.cuts[ci + 1][0] : d - off;
+    h = wordCut(n, w, lu, lu / (nx - a), w.length > 8 ? 150 : 190);
+    h += `<div class="abs" style="left:960px;bottom:120px;transform:translateX(-50%);display:flex;gap:14px">${it.cuts.map((_, j) => `<div style="width:${j === ci ? 60 : 14}px;height:6px;border-radius:3px;background:${j <= ci ? ACC : '#ffffff44'}"></div>`).join('')}</div>`;
+  }
+  $('layer').innerHTML = wrap(h, out);
+}
+function sJourney(it, u, d) {
+  const out = eIn((u - (d - .3)) / .3), W = 1920 / 3, top = 300;
+  const G = [['g7', 'מחזקים שייכות ומגלים תחומי עניין', 'cooking09'], ['g8', 'מתכוננים לעולם המשתנה', 'cyber04'], ['g9', 'יוצאים אל העולם ובונים תמונת עתיד', 'museum06']];
+  let h = shade(`radial-gradient(ellipse at 50% 0%,#14203d,${INK} 70%)`);
+  h += `<div class="abs" style="left:0;width:1920px;top:${lerp(440, 90, eIO((u - 2.2) / .9))}px;text-align:center">
+    ${rise('המסע החינוכי שלנו', u, .3, 'font:900 110px/1.1 Heebo;letter-spacing:-2px', .8)}
+    ${rise('מותאם לכל שלב', u, .8, `font:600 50px Heebo;color:${ACC};margin-top:8px`)}${anc(.9, 380, 'margin:16px auto 0')}</div>`;
+  G.forEach(([g, line, n], i) => { const a = u - it.at[i], x = 1920 - (i + 1) * W, on = a > -.05;
+    if (!on) return;
+    h += ph(n, x + 5, top, W - 10, 1080 - top, clamp(a / 6), { reveal: a / .7, from: 'b', z0: 1.15, z1: 1.04 });
+    h += `<div class="abs" style="left:${x + 5}px;top:${top}px;width:${W - 10}px;height:${1080 - top}px;background:linear-gradient(180deg,rgba(7,9,15,.1) 25%,rgba(7,9,15,.92) 100%);opacity:${clamp(a / .4)}"></div>`;
+    h += `<div class="abs" style="left:${x + 60}px;width:${W - 120}px;top:640px;text-align:right">
+      <div style="font:400 44px Heebo;color:${ACC};direction:ltr;text-align:right;opacity:${clamp((a - .2) / .3)}">${TH[g].num}</div>
+      ${rise(TH[g].name, a, .25, 'font:900 96px/1.1 Heebo;margin-top:4px')}
+      <div style="margin:18px 0">${bar(a, .5, 80)}</div>
+      ${rise(line, a, .6, 'font:600 40px/1.35 Heebo;color:#ffffffe0')}</div>`; });
+  $('layer').innerHTML = wrap(h, out);
+}
+function sTracks(it, u, d) {
+  let h = bgPhoto('cyber05', u, d, .84) + shade(`radial-gradient(ellipse at 50% 50%,transparent 30%,${INK} 100%)`);
+  h += `<div class="abs" style="left:0;width:1920px;top:210px;text-align:center">
+    ${rise('מקצועות המחר', u, .1, 'font:900 150px/1.05 Heebo;letter-spacing:-3px', .8)}
+    ${rise('ותוכניות מעוררות השראה', u, .55, `font:600 60px/1.2 Heebo;color:${ACC};margin-top:14px`)}${anc(.6, 900, 'margin:150px auto 0')}</div>`;
+  h += `<div class="abs" style="left:0;width:1920px;top:640px;display:flex;justify-content:center;align-items:center">`;
+  TRACKS.forEach((w, i) => { const a = u - PD[i], k = eOut5(a / .6);
+    h += `${i ? `<div style="width:2px;height:${90 * clamp(a / .3)}px;background:#ffffff33;margin:0 46px"></div>` : ''}
+      <div style="text-align:center;opacity:${clamp(a / .15)};transform:translateY(${(1 - k) * 50}px)">
+        <div style="font:900 72px/1.1 Heebo;white-space:nowrap">${w}</div>
+        <div style="margin:16px auto 0;width:${50 * eOut((a - .1) / .5)}px;height:5px;border-radius:3px;background:${ACC}"></div></div>`; });
+  $('layer').innerHTML = h + '</div>';
+}
+function sInnov(it, u, d) {
+  const out = eIn((u - (d - .3)) / .3), A = INNOV.a, s0 = A + INNOV.skills[0][0] - .3;
+  let h;
+  if (u < A) {
+    h = ph('cyber05', 0, 0, 1920, 1080, u / A, { z0: 1.14, z1: 1.04 }) + shade('linear-gradient(180deg,rgba(7,9,15,.5),rgba(7,9,15,.8))');
+    h += `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      ${rise('חדשנות', u, .3, 'font:900 190px/1.05 Heebo;letter-spacing:-3px', .8)}
+      ${rise(`<span style="color:${ACC}">ופדגוגיה</span>`, u, .55, 'font:900 190px/1.05 Heebo;letter-spacing:-3px', .8)}
+      ${rise('חלק מהדרך שלנו', u, 1.3, 'font:600 54px Heebo;margin-top:20px')}${anc(1.3, 380, 'margin:18px auto 0')}</div>`;
+  } else if (u < s0) {
+    const W = 1920 / 3, lu = u - A; h = shade(INK);
+    INNOV.panels.forEach(([a, lbl, n], i) => { const pa = lu - a, x = 1920 - (i + 1) * W; if (pa < -.05) return;
+      h += ph(n, x + 5, 0, W - 10, 1080, clamp(pa / 4), { reveal: pa / .6, from: 'b', z0: 1.15, z1: 1.05 });
+      h += `<div class="abs" style="left:${x + 5}px;top:0;width:${W - 10}px;height:1080px;background:linear-gradient(180deg,transparent 45%,rgba(7,9,15,.9) 100%)"></div>
+        <div class="abs" style="left:${x}px;width:${W}px;top:850px;text-align:center">${rise(lbl, pa, .2, 'font:900 80px/1.1 Heebo')}
+        <div style="margin:16px auto 0;width:${60 * eOut((pa - .4) / .5)}px;height:5px;border-radius:3px;background:${ACC}"></div></div>`; });
+  } else {
+    const lu = u - A; let si = 0; INNOV.skills.forEach(([a], i) => { if (lu >= a) si = i; });
+    const [a] = INNOV.skills[si], nx = INNOV.skills[si + 1] ? INNOV.skills[si + 1][0] : d - A;
+    h = photoSide([INNOV.skills[si][2]], Math.max(0, lu - a) + .6, nx - a + .6);
+    h += textSide(u, `${kicker('אנחנו מעודדים', u - s0, 0)}
+      <div style="margin-top:30px">${INNOV.skills.map(([sa, w], i) => { const on = lu >= sa;
+        return rise(w, lu, sa, `font:900 ${w.length > 12 ? 58 : 72}px/1.25 Heebo;color:${i === si ? '#fff' : '#ffffff80'}`, .5); }).join('')}</div>`);
+  }
+  $('layer').innerHTML = wrap(h, out);
+}
+function sCommunity(it, u, d) {
+  const A = COMM.a, lu = u - A, fin = A + COMM.fin[0][0] - .25;
+  let h;
+  if (u < A) {
+    h = ph('museum03', 0, 0, 1920, 1080, u / A, { z0: 1.14, z1: 1.04 }) + shade('linear-gradient(270deg,rgba(7,9,15,.88) 0%,rgba(7,9,15,.55) 55%,rgba(7,9,15,.25) 100%)');
+    h += `<div class="abs" style="right:150px;top:330px;text-align:right">${kicker('ולצד הלמידה', u, .3)}
+      ${rise('ערכים', u, .6, 'font:900 170px/1.05 Heebo;margin-top:24px;letter-spacing:-3px')}
+      ${rise(`<span style="color:${ACC}">וחיים משותפים</span>`, u, .9, 'font:900 130px/1.1 Heebo;letter-spacing:-2px')}${anc(1.0, 520, 'margin:24px 0 0 auto')}</div>`;
+  } else if (u < fin) {
+    let wi = 0; COMM.words.forEach(([a], i) => { if (lu >= a) wi = i; });
+    const [a, w, n] = COMM.words[wi], nx = COMM.words[wi + 1] ? COMM.words[wi + 1][0] : fin - A;
+    h = wordCut(n, w, lu - a, (lu - a) / (nx - a), w.length > 8 ? 150 : 180);
+  } else {
+    const g = 8, k = (u - fin) / (d - fin), P = [['ballgames01', 760, 0, 1160, 640], ['ballgames08', 760, 648, 1160, 432], ['ballgames04', 0, 0, 372, 1080], ['cooking09', 380, 0, 372, 1080]];
+    h = shade(INK);
+    P.forEach(([n, x, y, w, hh], i) => { h += ph(n, x, y, w, hh, k, { reveal: (u - fin - i * .12) / .6, from: i < 2 ? 'r' : 'l', z0: 1.1, z1: 1.03, dim: .35 }); });
+    h += shade('rgba(7,9,15,.55)');
+    h += `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      ${rise('קהילה של', u - fin, .05, 'font:700 64px Heebo;text-shadow:0 4px 30px rgba(0,0,0,.6)')}
+      <div style="display:flex;gap:50px;margin-top:10px">${COMM.fin.map(([a, w]) => rise(w, lu, a, `font:900 150px/1.1 Heebo;color:${ACC};text-shadow:0 6px 40px rgba(0,0,0,.6)`, .5)).join('')}</div></div>`;
+  }
+  $('layer').innerHTML = h;
+  $('flash').style.opacity = .5 * eIn((u - (d - .3)) / .3);
+}
+// tiles that spell עתיד, sampled once from the font
+let TILES = null, seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function mosaicTiles() {
+  if (TILES) return TILES;
+  const W = 1500, H = 470, S = 34, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.font = '900 500px Heebo'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+  g.fillText('עתיד', W / 2, H / 2 + 30);
+  const px = g.getImageData(0, 0, W, H).data; TILES = []; seed = 11;
+  for (let y = 0; y < H; y += S) for (let x = 0; x < W; x += S) {
+    let on = 0; for (let yy = 4; yy < S; yy += 8) for (let xx = 4; xx < S; xx += 8) on += px[((y + yy) * W + x + xx) * 4 + 3] > 128;
+    if (on >= 9) TILES.push({ x: 210 + x, y: 520 + y, sx: rnd() * 1920, sy: rnd() < .5 ? -120 : 1200, d: rnd() * .9, n: MOS[TILES.length % MOS.length] });
+  }
+  return TILES;
+}
+const MOS = Object.keys(DIMS);
+function sEnd(it, u, d) {
+  const T = mosaicTiles(), word = 2.8 + 2.25, lit = eOut((u - word) / .5);
+  let h = shade(`radial-gradient(ellipse at 50% 60%,#121c36,${INK} 70%)`);
+  h += T.map(t => { const k = eOut5((u - .2 - t.d * 1.6) / 1.1), x = lerp(t.sx, t.x, k), y = lerp(t.sy, t.y, k);
+    return `<div class="abs" style="left:${x}px;top:${y}px;width:31px;height:31px;border-radius:5px;overflow:hidden;opacity:${clamp((u - .2 - t.d * 1.6) / .3) * (.55 + .45 * lit)};transform:scale(${1 + .25 * Math.sin(clamp((u - word - t.d * .3) / .4) * Math.PI)})"><img src="img/g/${t.n}_sm.jpg" style="width:100%;height:100%;object-fit:cover;filter:saturate(${.4 + .6 * lit}) brightness(${.6 + .5 * lit})"></div>`; }).join('');
+  h += `<div class="abs" style="left:310px;top:500px;width:1300px;height:520px;background:radial-gradient(ellipse,${ACC}55 0%,transparent 65%);opacity:${lit * .8};mix-blend-mode:screen"></div>`;
+  h += `<div class="abs" style="left:0;width:1920px;top:150px;text-align:center">
+    ${rise('חטיבת הנעורים', u, .4, 'font:900 120px/1.05 Heebo;letter-spacing:-2px', .9)}
+    ${riseWords('כאן צומחים, חולמים ובונים עתיד', u, 2.8, .22, 'font:700 54px Heebo;justify-content:center;margin-top:14px', 4)}${anc(1.0, 300, 'margin:22px auto 0')}</div>`;
+  $('layer').innerHTML = h;
+  $('fade').style.opacity = eIn((u - (d - 1.0)) / 1.0);
+}
+function drawChrome(it, u) {
+  const L = $('logo');
+  if (it.type === 'apple' || it.type === 'title') { L.style.opacity = 0; return; }
+  if (it.type === 'hello' || it.type === 'end') {
+    const k = eOut5((u - (it.type === 'end' ? .1 : .3)) / .8);
+    L.style.cssText = `opacity:${k};left:960px;top:${it.type === 'end' ? 30 : 150}px;transform:translateX(-50%) scale(${it.type === 'end' ? .75 : .9});transform-origin:50% 0`;
+  } else L.style.cssText = 'opacity:.95;left:40px;top:34px;transform:scale(.55)';
+}
+async function render(t) {
+  const it = items.find(x => t >= x.start && t < x.start + x.dur) || items.at(-1), u = t - it.start, d = it.dur;
+  $('fade').style.opacity = 0; $('flash').style.opacity = 0;
+  $('grain').style.transform = `translate(${Math.floor(Math.random() * 200) - 100}px,${Math.floor(Math.random() * 200) - 100}px)`;
+  ({ apple: () => sApple(u), hello: () => sHello(u, d), title: () => sTitle(it, u, d),
+    clubopen: () => sClubOpen(it, u, d), club: () => sClub(it, u, d), photo: () => sPhoto(it, u, d), cyber: () => sCyber(it, u, d),
+    door: () => sDoor(it, u, d), tracks: () => sTracks(it, u, d), innov: () => sInnov(it, u, d), community: () => sCommunity(it, u, d), cuts: () => sCuts(it, u, d), journey: () => sJourney(it, u, d), end: () => sEnd(it, u, d) })[it.type]();
+  await Promise.all([...document.images].map(i => i.complete ? 0 : i.decode().catch(() => 0)));
+  drawChrome(it, u);
+  drawRoad(it, u, d);
+}
+// The yellow path: enters bottom-right, comes to rest under the scene's anchor, leaves bottom-left.
+const ROAD_Y = 1010;
+function seglen(dd) { const m = $('meas'); m.setAttribute('d', dd); return m.getTotalLength(); }
+function drawRoad(it, u, d) {
+  const P = $('roadp'), a = document.querySelector('#layer .anc');
+  if (!a) { P.setAttribute('d', ''); return; }
+  const r = a.getBoundingClientRect(), t0 = +a.dataset.t || 0, y = r.top + r.height / 2, x2 = r.right, x1 = r.left;
+  const c1 = `M1990,${y} L${x2},${y}`, c3 = `M${x1},${y} L-70,${y}`;
+  const L1 = seglen(c1), L2 = x2 - x1, L3 = seglen(c3), Lt = L1 + L2 + L3;
+  P.setAttribute('d', `M1990,${y} L-70,${y}`);
+  const o = eIn((u - (d - .42)) / .42);
+  let head = (L1 + L2) * eOut5((u - t0) / .95), tail = L1 * eIO((u - t0 - .3) / .75);
+  head = lerp(head, Lt, o); tail = lerp(tail, Lt, eIn((u - (d - .3)) / .3));
+  const len = Math.max(0, head - tail);
+  P.setAttribute('stroke-dasharray', `${len} ${Lt + 10}`); P.setAttribute('stroke-dashoffset', -tail);
+  P.style.opacity = len > 1 ? 1 : 0;
+}
+window.ready = (async () => { await Promise.all(Object.keys(DIMS).flatMap(n => [n, n + '_bg', n + '_sm']).map(n => { const im = new Image(); im.src = `img/g/${n}.jpg`; return im.decode().catch(() => 0); })); await Promise.all(['400', '600', '700', '800', '900'].map(w => document.fonts.load(`${w} 40px Heebo`, 'אבגד abc 012'))); await document.fonts.ready; return true; })();
+</script>
+</body>
+</html>

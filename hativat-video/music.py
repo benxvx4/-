@@ -103,7 +103,7 @@ def sparkle():
     for _ in range(18):
         st = int(rng.random() * .9 * SR); m = int(.15 * SR); x = np.arange(m) / SR; s[st:st + m] += (np.sin(2 * np.pi * (2500 + rng.random() * 4000) * x) * np.exp(-x / .05))[:n - st] * rng.random()
     return s
-FX = {'whoosh': (whoosh, .16), 'swish': (whoosh, .06), 'tick': (tick, .05), 'pop': (pop, .07), 'confetti': (sparkle, .1)}
+FX = {'rise': (lambda: riser(1.3), .2), 'whoosh': (whoosh, .16), 'swish': (whoosh, .06), 'tick': (tick, .05), 'pop': (pop, .07), 'confetti': (sparkle, .1)}
 for e in D['sfx']:
     fn, g = FX[e['k']]; fx.add(fn(), e['t'], g, (rng.random() - .5) * .4)
 xi = np.arange(int(2.2 * SR)) / SR
@@ -113,5 +113,7 @@ L = drums.L + (bass.L + chords.L + vL) * sc + lead.L * (.6 + .4 * sc) + fx.L
 R = drums.R + (bass.R + chords.R + vR) * sc + lead.R * (.6 + .4 * sc) + fx.R
 mix = np.stack([L, R], 1)[:int(TOTAL * SR)]; tt = np.arange(len(mix)) / SR
 mix *= (np.clip(tt / .05, 0, 1) * np.clip((TOTAL - tt) / 2.5, 0, 1))[:, None]
+for h0, hd in D.get('hush', []):   # a breath of near-silence before a key line
+    mix *= (1 - .85 * np.clip(np.minimum((tt - h0) / .12, (h0 + hd - tt) / .25), 0, 1))[:, None]
 mix = hp(mix.T, 30).T; mix /= np.abs(mix).max(); mix = np.tanh(mix * 1.8) / np.tanh(1.8); mix *= .9 / np.abs(mix).max()
 wavfile.write('music.wav', SR, (mix * 32767).astype(np.int16)); print('ok', len(mix) / SR)

@@ -6,7 +6,7 @@ const args = process.argv.slice(2), FPS = 30;
 const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
 const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 p.on('pageerror', e => console.log('PAGEERR', e.message));
-await p.goto('file://' + DIR + 'stage.html');
+await p.goto('file://' + DIR + (process.env.STAGE || 'stage.html'));
 await p.evaluate(() => window.ready);
 const timing = await p.evaluate(() => window.TIMING);
 fs.writeFileSync(DIR + 'timing.json', JSON.stringify(timing, null, 1));

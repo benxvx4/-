@@ -74,6 +74,7 @@ add({ type: 'cuts', th: 'intro', narr: [[2, .2]], head: ['עולם של', 'אפ�
 add({ type: 'journey', th: 'intro', narr: [[3, .2], [4, 3.0], [5, 6.7]], at: [3.0, 6.7, 9.7] }, 13.3);
 add({ type: 'title', th: 'g7', gi: 0, narr: [[6, .5]] }, 5.4);
 add({ type: 'clubopen', th: 'g7', gi: 0, narr: [[7, .3]] }, 7.6);
+const CLUB_L = [0, 1, 2, 0, 2, 1, 0, 2, 0, 1];
 const CLUB_D = [2.9, 2.9, 2.6, 2.6, 2.4, 2.4, 2.0, 2.0, 1.8, 1.9];
 CLUBS.forEach((c, i) => add({ type: 'club', th: 'g7', gi: 0, c, ci: i }, CLUB_D[i]));
 add({ type: 'title', th: 'g8', gi: 1, narr: [[8, .3]] }, 2.6);
@@ -212,7 +213,7 @@ function textSide(u, inner) {
     <div class="abs" style="left:${PW + 90}px;width:${1920 - PW - 190}px;top:0;height:1080px;display:flex;flex-direction:column;justify-content:center;text-align:right">${inner}</div>`;
 }
 function sClub(it, u, d) {
-  const [nm, sub, p] = it.c, out = eIn((u - (d - .15)) / .15), L = it.ci % 3, half = d * .5, sw = u >= half;
+  const [nm, sub, p] = it.c, out = eIn((u - (d - .15)) / .15), L = CLUB_L[it.ci], half = d * .5, sw = u >= half;
   const num = `<div style="font:400 44px Heebo;direction:ltr;color:${ACC}">${String(it.ci + 1).padStart(2, '0')}<span style="opacity:.45"> / ${CLUBS.length}</span></div>`;
   let h;
   if (L === 0) {            // split: photos left, text column right
@@ -241,7 +242,11 @@ function sClub(it, u, d) {
       ${rise(nm, u, .15, `font:900 ${nm.length > 8 ? 96 : 130}px/1.05 Heebo;margin-top:16px;letter-spacing:-2px`)}
       ${rise(sub, u, .35, 'font:700 38px/1.3 Heebo;margin-top:26px;white-space:normal')}</div>`;
   }
-  $('layer').innerHTML = h + `<div class="full" style="background:#000;opacity:${out * .3}"></div>`;
+  const bp = ((it.start + u) / BEAT) % 1, punch = 1 + .022 * Math.exp(-bp * 7);
+  const leak = Math.exp(-u / .22), lx = it.ci % 2 ? 15 : 85;
+  $('layer').innerHTML = `<div class="full" style="transform:scale(${punch})">${h}</div>` +
+    `<div class="full" style="background:radial-gradient(ellipse 60% 90% at ${lx}% 40%,rgba(255,170,60,.9) 0%,rgba(255,90,40,.35) 40%,transparent 75%);mix-blend-mode:screen;opacity:${.85 * leak}"></div>` +
+    `<div class="full" style="background:#000;opacity:${out * .3}"></div>`;
 }
 function sPhoto(it, u, d) {
   const out = eIn((u - (d - .3)) / .3), G = TH[it.th];

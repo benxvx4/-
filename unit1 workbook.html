@@ -101,7 +101,7 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
 .etag button{background:none;border:none;cursor:pointer;font-size:16px;color:var(--muted);padding:0;line-height:1;}
 .score-sum{display:none;background:white;border-radius:14px;padding:28px 20px;box-shadow:var(--shadow);margin-bottom:20px;text-align:center;}
 .score-sum.show{display:block;}
-.big-score{font-family:'Playfair Display',serif;font-size:80px;font-weight:900;background:linear-gradient(135deg,var(--navy),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.big-score{font-family:'Playfair Display',serif;font-size:80px;font-weight:900;background:linear-gradient(135deg,var(--navy),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.25;}
 .score-lbl{font-size:16px;color:var(--muted);margin-top:6px;}
 .sbars{display:flex;flex-direction:column;gap:8px;margin-top:20px;text-align:left;}
 .sb-lbl{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px;}
@@ -112,8 +112,8 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--navy);color:white;padding:13px 24px;border-radius:12px;font-size:14px;font-weight:500;box-shadow:0 8px 32px rgba(27,58,107,0.4);opacity:0;transition:all .3s;z-index:9999;white-space:nowrap;}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid rgba(46,117,182,0.45);outline-offset:1px;}
-.toast{max-width:calc(100vw - 28px);white-space:normal;text-align:center;}
-@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact;}.toast{display:none;}.q-row,.tf-row,.match-row,.ws-row,.rq-row,.mc-opts{break-inside:avoid;}.action-bar,.score-sum{display:none!important;}.exercise{box-shadow:none;border:1px solid #ccc;}}
+.toast{width:max-content;max-width:calc(100vw - 28px);white-space:normal;text-align:center;}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact;}.toast{display:none;}.q-row,.tf-row,.match-row,.ws-row,.rq-row,.mc-opts{break-inside:avoid;}.mc-q,.ex-header,.ex-instruction{break-after:avoid;}.action-bar,.score-sum{display:none!important;}.exercise{box-shadow:none;border:1px solid #ccc;}}
 </style>
 </head>
 <body>

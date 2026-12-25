@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Unit 1 Vocabulary – Advanced</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -111,7 +111,9 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
 .bad{background:#fde8e8!important;border-color:var(--red)!important;}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--navy);color:white;padding:13px 24px;border-radius:12px;font-size:14px;font-weight:500;box-shadow:0 8px 32px rgba(27,58,107,0.4);opacity:0;transition:all .3s;z-index:9999;white-space:nowrap;}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
-@media print{.action-bar,.score-sum{display:none!important;}.exercise{box-shadow:none;border:1px solid #ccc;}}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid rgba(46,117,182,0.45);outline-offset:1px;}
+.toast{max-width:calc(100vw - 28px);white-space:normal;text-align:center;}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact;}.toast{display:none;}.q-row,.tf-row,.match-row,.ws-row,.rq-row,.mc-opts{break-inside:avoid;}.action-bar,.score-sum{display:none!important;}.exercise{box-shadow:none;border:1px solid #ccc;}}
 </style>
 </head>
 <body>
@@ -119,16 +121,16 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   <div class="header-label">Vocabulary Challenge</div>
   <h1>Unit 1 – Advanced Workbook</h1>
   <div class="header-sub">a lot of · brother · change · easy · even · everyone · famous · next week · soon · understand</div>
-  <div class="score-pill" id="live-score">Score: 0 / 100</div>
+  <div class="score-pill" id="live-score">Answered: 0 / 65</div>
 </div>
 <div class="wrapper">
 
 <div class="student-card">
   <h2>Student Information</h2>
   <div class="fields">
-    <div class="field"><label>Full Name</label><input type="text" id="sname" placeholder="Your name" autocomplete="name"></div>
-    <div class="field"><label>Class</label><input type="text" id="sclass" placeholder="e.g. 7B"></div>
-    <div class="field"><label>Date</label><input type="date" id="sdate"></div>
+    <div class="field"><label for="sname">Full Name</label><input type="text" id="sname" placeholder="Your name" autocomplete="name"></div>
+    <div class="field"><label for="sclass">Class</label><input type="text" id="sclass" placeholder="e.g. 7B"></div>
+    <div class="field"><label for="sdate">Date</label><input type="date" id="sdate"></div>
   </div>
 </div>
 
@@ -138,7 +140,7 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   <div class="ex-instruction">Match each word to its English definition — no Hebrew or Arabic this time!</div>
 
   <div class="match-row"><div class="match-top"><span class="match-letter">1.</span><span class="match-word">famous</span></div>
-  <select class="match-select" id="m0" onchange="upd()"><option value="">– select –</option>
+  <select class="match-select" id="m0" aria-label="Definition of famous" onchange="upd()"><option value="">– select –</option>
   <option>known by many people around the world</option>
   <option>happening in a short time from now</option>
   <option>a male who has the same parents as you</option>
@@ -152,7 +154,7 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   </select></div>
 
   <div class="match-row"><div class="match-top"><span class="match-letter">2.</span><span class="match-word">soon</span></div>
-  <select class="match-select" id="m1" onchange="upd()"><option value="">– select –</option>
+  <select class="match-select" id="m1" aria-label="Definition of soon" onchange="upd()"><option value="">– select –</option>
   <option>known by many people around the world</option>
   <option>happening in a short time from now</option>
   <option>a male who has the same parents as you</option>
@@ -166,7 +168,7 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   </select></div>
 
   <div class="match-row"><div class="match-top"><span class="match-letter">3.</span><span class="match-word">brother</span></div>
-  <select class="match-select" id="m2" onchange="upd()"><option value="">– select –</option>
+  <select class="match-select" id="m2" aria-label="Definition of brother" onchange="upd()"><option value="">– select –</option>
   <option>known by many people around the world</option>
   <option>happening in a short time from now</option>
   <option>a male who has the same parents as you</option>
@@ -180,7 +182,7 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   </select></div>
 
   <div class="match-row"><div class="match-top"><span class="match-letter">4.</span><span class="match-word">easy</span></div>
-  <select class="match-select" id="m3" onchange="upd()"><option value="">– select –</option>
+  <select class="match-select" id="m3" aria-label="Definition of easy" onchange="upd()"><option value="">– select –</option>
   <option>known by many people around the world</option>
   <option>happening in a short time from now</option>
   <option>a male who has the same parents as you</option>
@@ -194,7 +196,7 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   </select></div>
 
   <div class="match-row"><div class="match-top"><span class="match-letter">5.</span><span class="match-word">even</span></div>
-  <select class="match-select" id="m4" onchange="upd()"><option value="">– select –</option>
+  <select class="match-select" id="m4" aria-label="Definition of even" onchange="upd()"><option value="">– select –</option>
   <option>known by many people around the world</option>
   <option>happening in a short time from now</option>
   <option>a male who has the same parents as you</option>
@@ -208,7 +210,7 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   </select></div>
 
   <div class="match-row"><div class="match-top"><span class="match-letter">6.</span><span class="match-word">everyone</span></div>
-  <select class="match-select" id="m5" onchange="upd()"><option value="">– select –</option>
+  <select class="match-select" id="m5" aria-label="Definition of everyone" onchange="upd()"><option value="">– select –</option>
   <option>known by many people around the world</option>
   <option>happening in a short time from now</option>
   <option>a male who has the same parents as you</option>
@@ -222,7 +224,7 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   </select></div>
 
   <div class="match-row"><div class="match-top"><span class="match-letter">7.</span><span class="match-word">a lot of</span></div>
-  <select class="match-select" id="m6" onchange="upd()"><option value="">– select –</option>
+  <select class="match-select" id="m6" aria-label="Definition of a lot of" onchange="upd()"><option value="">– select –</option>
   <option>known by many people around the world</option>
   <option>happening in a short time from now</option>
   <option>a male who has the same parents as you</option>
@@ -236,7 +238,7 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   </select></div>
 
   <div class="match-row"><div class="match-top"><span class="match-letter">8.</span><span class="match-word">next week</span></div>
-  <select class="match-select" id="m7" onchange="upd()"><option value="">– select –</option>
+  <select class="match-select" id="m7" aria-label="Definition of next week" onchange="upd()"><option value="">– select –</option>
   <option>known by many people around the world</option>
   <option>happening in a short time from now</option>
   <option>a male who has the same parents as you</option>
@@ -250,7 +252,7 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   </select></div>
 
   <div class="match-row"><div class="match-top"><span class="match-letter">9.</span><span class="match-word">understand</span></div>
-  <select class="match-select" id="m8" onchange="upd()"><option value="">– select –</option>
+  <select class="match-select" id="m8" aria-label="Definition of understand" onchange="upd()"><option value="">– select –</option>
   <option>known by many people around the world</option>
   <option>happening in a short time from now</option>
   <option>a male who has the same parents as you</option>
@@ -264,7 +266,7 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   </select></div>
 
   <div class="match-row"><div class="match-top"><span class="match-letter">10.</span><span class="match-word">change</span></div>
-  <select class="match-select" id="m9" onchange="upd()"><option value="">– select –</option>
+  <select class="match-select" id="m9" aria-label="Definition of change" onchange="upd()"><option value="">– select –</option>
   <option>known by many people around the world</option>
   <option>happening in a short time from now</option>
   <option>a male who has the same parents as you</option>
@@ -302,13 +304,13 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   <div class="mc-opts"><label class="mc-opt"><input type="radio" name="mc5" value="0" onchange="upd()"> a. Everyone</label><label class="mc-opt"><input type="radio" name="mc5" value="1" onchange="upd()"> b. Even</label><label class="mc-opt"><input type="radio" name="mc5" value="2" onchange="upd()"> c. A lot of</label></div>
 
   <div class="mc-q"><strong>7.</strong> The singer became ___ after her song was played on every radio station in the country.</div>
-  <div class="mc-opts"><label class="mc-opt"><input type="radio" name="mc6" value="0" onchange="upd()"> a. easy</label><label class="mc-opt"><input type="radio" name="mc6" value="1" onchange="upd()"> b. famous</label><label class="mc-opt"><input type="radio" name="mc6" value="2" onchange="upd()"> c. known</label></div>
+  <div class="mc-opts"><label class="mc-opt"><input type="radio" name="mc6" value="0" onchange="upd()"> a. easy</label><label class="mc-opt"><input type="radio" name="mc6" value="1" onchange="upd()"> b. famous</label><label class="mc-opt"><input type="radio" name="mc6" value="2" onchange="upd()"> c. soon</label></div>
 
   <div class="mc-q"><strong>8.</strong> We are moving to a new city ___, on the 14th.</div>
-  <div class="mc-opts"><label class="mc-opt"><input type="radio" name="mc7" value="0" onchange="upd()"> a. soon</label><label class="mc-opt"><input type="radio" name="mc7" value="1" onchange="upd()"> b. next week</label><label class="mc-opt"><input type="radio" name="mc7" value="2" onchange="upd()"> c. every day</label></div>
+  <div class="mc-opts"><label class="mc-opt"><input type="radio" name="mc7" value="0" onchange="upd()"> a. even</label><label class="mc-opt"><input type="radio" name="mc7" value="1" onchange="upd()"> b. next week</label><label class="mc-opt"><input type="radio" name="mc7" value="2" onchange="upd()"> c. every day</label></div>
 
   <div class="mc-q"><strong>9.</strong> My little ___ always takes my things without asking.</div>
-  <div class="mc-opts"><label class="mc-opt"><input type="radio" name="mc8" value="0" onchange="upd()"> a. sister</label><label class="mc-opt"><input type="radio" name="mc8" value="1" onchange="upd()"> b. member</label><label class="mc-opt"><input type="radio" name="mc8" value="2" onchange="upd()"> c. brother</label></div>
+  <div class="mc-opts"><label class="mc-opt"><input type="radio" name="mc8" value="0" onchange="upd()"> a. everyone</label><label class="mc-opt"><input type="radio" name="mc8" value="1" onchange="upd()"> b. member</label><label class="mc-opt"><input type="radio" name="mc8" value="2" onchange="upd()"> c. brother</label></div>
 
   <div class="mc-q"><strong>10.</strong> Things ___ fast in the modern world — what is popular today may not be popular tomorrow.</div>
   <div class="mc-opts" style="margin-bottom:0"><label class="mc-opt"><input type="radio" name="mc9" value="0" onchange="upd()"> a. change</label><label class="mc-opt"><input type="radio" name="mc9" value="1" onchange="upd()"> b. happen</label><label class="mc-opt"><input type="radio" name="mc9" value="2" onchange="upd()"> c. understand</label></div>
@@ -319,16 +321,16 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   <div class="ex-header"><div><div class="ex-number">Exercise 3</div><div class="ex-title">Fill in the Blank – No Word Bank!</div></div><div class="ex-points">10 pts</div></div>
   <div class="ex-instruction">Write the correct word. There is no word bank this time — you must remember the words yourself.</div>
 
-  <div class="q-row"><div class="q-num">1.</div><div class="q-text">I have <input class="iblank" id="f0" oninput="upd()" style="min-width:80px"> homework this week. I'll be busy every night.</div></div>
-  <div class="q-row"><div class="q-num">2.</div><div class="q-text">My older <input class="iblank" id="f1" oninput="upd()" style="min-width:90px"> taught me how to ride a bike.</div></div>
-  <div class="q-row"><div class="q-num">3.</div><div class="q-text">The rules will <input class="iblank" id="f2" oninput="upd()" style="min-width:80px"> starting Monday. Please read the new list.</div></div>
-  <div class="q-row"><div class="q-num">4.</div><div class="q-text">This question is not <input class="iblank" id="f3" oninput="upd()" style="min-width:80px"> — you have to think carefully.</div></div>
-  <div class="q-row"><div class="q-num">5.</div><div class="q-text"><input class="iblank" id="f4" oninput="upd()" style="min-width:80px"> the teacher could not solve the puzzle. That surprised us all.</div></div>
-  <div class="q-row"><div class="q-num">6.</div><div class="q-text">The principal asked <input class="iblank" id="f5" oninput="upd()" style="min-width:90px"> to be quiet. The whole school stopped talking.</div></div>
-  <div class="q-row"><div class="q-num">7.</div><div class="q-text">She is so <input class="iblank" id="f6" oninput="upd()" style="min-width:90px"> that people stop her on the street for photos.</div></div>
-  <div class="q-row"><div class="q-num">8.</div><div class="q-text">The match is <input class="iblank" id="f7" oninput="upd()" style="min-width:100px">, on Thursday. We need to practise.</div></div>
-  <div class="q-row"><div class="q-num">9.</div><div class="q-text">The bus will arrive <input class="iblank" id="f8" oninput="upd()" style="min-width:80px">. Wait at the stop.</div></div>
-  <div class="q-row"><div class="q-num">10.</div><div class="q-text">I don't <input class="iblank" id="f9" oninput="upd()" style="min-width:90px"> this grammar rule. Can you explain it again?</div></div>
+  <div class="q-row"><div class="q-num">1.</div><div class="q-text">I have <input type="text" class="iblank" id="f0" aria-label="Exercise 3, blank 1" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="upd()" style="min-width:80px"> homework this week. I'll be busy every night.</div></div>
+  <div class="q-row"><div class="q-num">2.</div><div class="q-text">My older <input type="text" class="iblank" id="f1" aria-label="Exercise 3, blank 2" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="upd()" style="min-width:90px"> taught me how to ride a bike. He is very patient.</div></div>
+  <div class="q-row"><div class="q-num">3.</div><div class="q-text">The rules will <input type="text" class="iblank" id="f2" aria-label="Exercise 3, blank 3" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="upd()" style="min-width:80px"> starting Monday. Please read the new list.</div></div>
+  <div class="q-row"><div class="q-num">4.</div><div class="q-text">This question is not <input type="text" class="iblank" id="f3" aria-label="Exercise 3, blank 4" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="upd()" style="min-width:80px"> — you have to think carefully.</div></div>
+  <div class="q-row"><div class="q-num">5.</div><div class="q-text"><input type="text" class="iblank" id="f4" aria-label="Exercise 3, blank 5" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="upd()" style="min-width:80px"> the teacher could not solve the puzzle. That surprised us all.</div></div>
+  <div class="q-row"><div class="q-num">6.</div><div class="q-text">The principal asked <input type="text" class="iblank" id="f5" aria-label="Exercise 3, blank 6" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="upd()" style="min-width:90px"> to be quiet. The whole school stopped talking.</div></div>
+  <div class="q-row"><div class="q-num">7.</div><div class="q-text">She is so <input type="text" class="iblank" id="f6" aria-label="Exercise 3, blank 7" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="upd()" style="min-width:90px"> that people stop her on the street for photos.</div></div>
+  <div class="q-row"><div class="q-num">8.</div><div class="q-text">The match is <input type="text" class="iblank" id="f7" aria-label="Exercise 3, blank 8" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="upd()" style="min-width:100px">, on Thursday. We need to practise.</div></div>
+  <div class="q-row"><div class="q-num">9.</div><div class="q-text">The bus will arrive <input type="text" class="iblank" id="f8" aria-label="Exercise 3, blank 9" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="upd()" style="min-width:80px">. Wait at the stop.</div></div>
+  <div class="q-row"><div class="q-num">10.</div><div class="q-text">I don't <input type="text" class="iblank" id="f9" aria-label="Exercise 3, blank 10" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="upd()" style="min-width:90px"> this grammar rule. Can you explain it again?</div></div>
 </div>
 
 <!-- EX 4: TRUE/FALSE — tricky, many near-misses -->
@@ -336,70 +338,70 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   <div class="ex-header"><div><div class="ex-number">Exercise 4</div><div class="ex-title">True or False – Think Carefully!</div></div><div class="ex-points">10 pts</div></div>
   <div class="ex-instruction">Some sentences look correct but are not. Read every word before you decide.</div>
 
-  <div class="tf-row" id="tf0"><div class="q-num">1.</div><div class="tf-stmt">"Everyone" and "every person" have the same meaning.</div><div class="tf-btns"><button class="tf-btn" id="tf0t" data-i="0" data-val="true">TRUE</button><button class="tf-btn" id="tf0f" data-i="0" data-val="false">FALSE</button></div></div>
-  <div class="tf-row" id="tf1"><div class="q-num">2.</div><div class="tf-stmt">"Even" always means a number that can be divided by two, like 4 or 8.</div><div class="tf-btns"><button class="tf-btn" id="tf1t" data-i="1" data-val="true">TRUE</button><button class="tf-btn" id="tf1f" data-i="1" data-val="false">FALSE</button></div></div>
-  <div class="tf-row" id="tf2"><div class="q-num">3.</div><div class="tf-stmt">If something is "easy", it does not require much effort.</div><div class="tf-btns"><button class="tf-btn" id="tf2t" data-i="2" data-val="true">TRUE</button><button class="tf-btn" id="tf2f" data-i="2" data-val="false">FALSE</button></div></div>
-  <div class="tf-row" id="tf3"><div class="q-num">4.</div><div class="tf-stmt">"Soon" and "next week" always mean the same time.</div><div class="tf-btns"><button class="tf-btn" id="tf3t" data-i="3" data-val="true">TRUE</button><button class="tf-btn" id="tf3f" data-i="3" data-val="false">FALSE</button></div></div>
-  <div class="tf-row" id="tf4"><div class="q-num">5.</div><div class="tf-stmt">You can say "a lot of time" and "a lot of books" — the phrase works with both people and things.</div><div class="tf-btns"><button class="tf-btn" id="tf4t" data-i="4" data-val="true">TRUE</button><button class="tf-btn" id="tf4f" data-i="4" data-val="false">FALSE</button></div></div>
-  <div class="tf-row" id="tf5"><div class="q-num">6.</div><div class="tf-stmt">A sister and a brother are both called "siblings" in English.</div><div class="tf-btns"><button class="tf-btn" id="tf5t" data-i="5" data-val="true">TRUE</button><button class="tf-btn" id="tf5f" data-i="5" data-val="false">FALSE</button></div></div>
-  <div class="tf-row" id="tf6"><div class="q-num">7.</div><div class="tf-stmt">"Famous" means the same as "important".</div><div class="tf-btns"><button class="tf-btn" id="tf6t" data-i="6" data-val="true">TRUE</button><button class="tf-btn" id="tf6f" data-i="6" data-val="false">FALSE</button></div></div>
-  <div class="tf-row" id="tf7"><div class="q-num">8.</div><div class="tf-stmt">If you "understand" a text, you can explain what it means.</div><div class="tf-btns"><button class="tf-btn" id="tf7t" data-i="7" data-val="true">TRUE</button><button class="tf-btn" id="tf7f" data-i="7" data-val="false">FALSE</button></div></div>
-  <div class="tf-row" id="tf8"><div class="q-num">9.</div><div class="tf-stmt">"Change" can be used as both a noun and a verb in English.</div><div class="tf-btns"><button class="tf-btn" id="tf8t" data-i="8" data-val="true">TRUE</button><button class="tf-btn" id="tf8f" data-i="8" data-val="false">FALSE</button></div></div>
-  <div class="tf-row" id="tf9"><div class="q-num">10.</div><div class="tf-stmt">"Everyone enjoyed the party" means that most, but not all, people enjoyed it.</div><div class="tf-btns"><button class="tf-btn" id="tf9t" data-i="9" data-val="true">TRUE</button><button class="tf-btn" id="tf9f" data-i="9" data-val="false">FALSE</button></div></div>
+  <div class="tf-row" id="tf0"><div class="q-num">1.</div><div class="tf-stmt">"Everyone" and "every person" have the same meaning.</div><div class="tf-btns"><button type="button" aria-pressed="false" class="tf-btn" id="tf0t" data-i="0" data-val="true">TRUE</button><button type="button" aria-pressed="false" class="tf-btn" id="tf0f" data-i="0" data-val="false">FALSE</button></div></div>
+  <div class="tf-row" id="tf1"><div class="q-num">2.</div><div class="tf-stmt">"Even" always means a number that can be divided by two, like 4 or 8.</div><div class="tf-btns"><button type="button" aria-pressed="false" class="tf-btn" id="tf1t" data-i="1" data-val="true">TRUE</button><button type="button" aria-pressed="false" class="tf-btn" id="tf1f" data-i="1" data-val="false">FALSE</button></div></div>
+  <div class="tf-row" id="tf2"><div class="q-num">3.</div><div class="tf-stmt">If something is "easy", it does not require much effort.</div><div class="tf-btns"><button type="button" aria-pressed="false" class="tf-btn" id="tf2t" data-i="2" data-val="true">TRUE</button><button type="button" aria-pressed="false" class="tf-btn" id="tf2f" data-i="2" data-val="false">FALSE</button></div></div>
+  <div class="tf-row" id="tf3"><div class="q-num">4.</div><div class="tf-stmt">"Soon" and "next week" always mean the same time.</div><div class="tf-btns"><button type="button" aria-pressed="false" class="tf-btn" id="tf3t" data-i="3" data-val="true">TRUE</button><button type="button" aria-pressed="false" class="tf-btn" id="tf3f" data-i="3" data-val="false">FALSE</button></div></div>
+  <div class="tf-row" id="tf4"><div class="q-num">5.</div><div class="tf-stmt">You can say "a lot of friends" and "a lot of books" — the phrase works with both people and things.</div><div class="tf-btns"><button type="button" aria-pressed="false" class="tf-btn" id="tf4t" data-i="4" data-val="true">TRUE</button><button type="button" aria-pressed="false" class="tf-btn" id="tf4f" data-i="4" data-val="false">FALSE</button></div></div>
+  <div class="tf-row" id="tf5"><div class="q-num">6.</div><div class="tf-stmt">A sister and a brother are both called "siblings" in English.</div><div class="tf-btns"><button type="button" aria-pressed="false" class="tf-btn" id="tf5t" data-i="5" data-val="true">TRUE</button><button type="button" aria-pressed="false" class="tf-btn" id="tf5f" data-i="5" data-val="false">FALSE</button></div></div>
+  <div class="tf-row" id="tf6"><div class="q-num">7.</div><div class="tf-stmt">"Famous" means the same as "important".</div><div class="tf-btns"><button type="button" aria-pressed="false" class="tf-btn" id="tf6t" data-i="6" data-val="true">TRUE</button><button type="button" aria-pressed="false" class="tf-btn" id="tf6f" data-i="6" data-val="false">FALSE</button></div></div>
+  <div class="tf-row" id="tf7"><div class="q-num">8.</div><div class="tf-stmt">If you "understand" a text, you can explain what it means.</div><div class="tf-btns"><button type="button" aria-pressed="false" class="tf-btn" id="tf7t" data-i="7" data-val="true">TRUE</button><button type="button" aria-pressed="false" class="tf-btn" id="tf7f" data-i="7" data-val="false">FALSE</button></div></div>
+  <div class="tf-row" id="tf8"><div class="q-num">9.</div><div class="tf-stmt">"Change" can be used as both a noun and a verb in English.</div><div class="tf-btns"><button type="button" aria-pressed="false" class="tf-btn" id="tf8t" data-i="8" data-val="true">TRUE</button><button type="button" aria-pressed="false" class="tf-btn" id="tf8f" data-i="8" data-val="false">FALSE</button></div></div>
+  <div class="tf-row" id="tf9"><div class="q-num">10.</div><div class="tf-stmt">"Everyone enjoyed the party" means that most, but not all, people enjoyed it.</div><div class="tf-btns"><button type="button" aria-pressed="false" class="tf-btn" id="tf9t" data-i="9" data-val="true">TRUE</button><button type="button" aria-pressed="false" class="tf-btn" id="tf9f" data-i="9" data-val="false">FALSE</button></div></div>
 </div>
 
 <!-- EX 5: WORD IN CONTEXT — explain meaning from sentence -->
 <div class="exercise">
-  <div class="ex-header"><div><div class="ex-number">Exercise 5</div><div class="ex-title">Word in Context</div></div><div class="ex-points">10 pts</div></div>
+  <div class="ex-header"><div><div class="ex-number">Exercise 5</div><div class="ex-title">Word in Context</div></div><div class="ex-points">20 pts</div></div>
   <div class="ex-instruction">Read each sentence. Explain what the underlined word means IN THIS SENTENCE. Use your own English words.</div>
 
   <div class="q-row">
     <div class="q-num">1.</div>
     <div class="q-text"><em>"<u>Even</u> the principal came to watch the school play."</em><br>
     What does <strong>even</strong> tell us here?<br>
-    <textarea class="rq-inp" id="ctx0" oninput="upd()" placeholder="It means that..." style="min-height:56px;margin-top:8px;"></textarea></div>
+    <textarea class="rq-inp" id="ctx0" aria-label="Exercise 5, question 1" oninput="upd()" placeholder="It means that..." style="min-height:56px;margin-top:8px;"></textarea></div>
   </div>
   <div class="q-row">
     <div class="q-num">2.</div>
     <div class="q-text"><em>"She was so <u>famous</u> that she couldn't walk in the street without people recognising her."</em><br>
     Write ONE other English word that could replace <strong>famous</strong> here.<br>
-    <input class="iblank" id="ctx1" oninput="upd()" style="min-width:160px;margin-top:8px;"></div>
+    <input type="text" class="iblank" id="ctx1" aria-label="Exercise 5, question 2" oninput="upd()" style="min-width:160px;margin-top:8px;"></div>
   </div>
   <div class="q-row">
     <div class="q-num">3.</div>
     <div class="q-text"><em>"Things <u>change</u> — the school you love today may look very different in ten years."</em><br>
     Is <strong>change</strong> a noun or a verb in this sentence? How do you know?<br>
-    <textarea class="rq-inp" id="ctx2" oninput="upd()" placeholder="It is a... because..." style="min-height:56px;margin-top:8px;"></textarea></div>
+    <textarea class="rq-inp" id="ctx2" aria-label="Exercise 5, question 3" oninput="upd()" placeholder="It is a... because..." style="min-height:56px;margin-top:8px;"></textarea></div>
   </div>
   <div class="q-row">
     <div class="q-num">4.</div>
     <div class="q-text"><em>"<u>Everyone</u> was quiet when the teacher walked in."</em><br>
     Rewrite this sentence using a different word instead of <strong>everyone</strong>.<br>
-    <textarea class="rq-inp" id="ctx3" oninput="upd()" placeholder="Rewrite: ..." style="min-height:56px;margin-top:8px;"></textarea></div>
+    <textarea class="rq-inp" id="ctx3" aria-label="Exercise 5, question 4" oninput="upd()" placeholder="Rewrite: ..." style="min-height:56px;margin-top:8px;"></textarea></div>
   </div>
   <div class="q-row">
     <div class="q-num">5.</div>
     <div class="q-text"><em>"I have <u>a lot of</u> respect for her — she worked hard for everything she has."</em><br>
     Can you replace <strong>a lot of</strong> with <strong>many</strong> here? Explain why or why not.<br>
-    <textarea class="rq-inp" id="ctx4" oninput="upd()" placeholder="Yes / No, because..." style="min-height:56px;margin-top:8px;"></textarea></div>
+    <textarea class="rq-inp" id="ctx4" aria-label="Exercise 5, question 5" oninput="upd()" placeholder="Yes / No, because..." style="min-height:56px;margin-top:8px;"></textarea></div>
   </div>
 </div>
 
 <!-- EX 6: WRITE SENTENCES — must use word in a specific way -->
 <div class="exercise">
-  <div class="ex-header"><div><div class="ex-number">Exercise 6</div><div class="ex-title">Write Sentences – With a Challenge!</div></div><div class="ex-points">10 pts</div></div>
+  <div class="ex-header"><div><div class="ex-number">Exercise 6</div><div class="ex-title">Write Sentences – With a Challenge!</div></div><div class="ex-points">20 pts</div></div>
   <div class="ex-instruction">Write one sentence for each word. Follow the instruction in brackets — it must be true in your sentence!</div>
 
-  <div class="ws-row"><span class="ws-tag">famous</span> <span style="font-size:13px;color:var(--muted);">(mention a real person or place)</span><textarea class="ws-inp" id="ws0" oninput="upd()" placeholder="..."></textarea></div>
-  <div class="ws-row"><span class="ws-tag">everyone</span> <span style="font-size:13px;color:var(--muted);">(write a negative sentence)</span><textarea class="ws-inp" id="ws1" oninput="upd()" placeholder="Not everyone..."></textarea></div>
-  <div class="ws-row"><span class="ws-tag">even</span> <span style="font-size:13px;color:var(--muted);">(show something surprising)</span><textarea class="ws-inp" id="ws2" oninput="upd()" placeholder="Even..."></textarea></div>
-  <div class="ws-row"><span class="ws-tag">change</span> <span style="font-size:13px;color:var(--muted);">(use it as a noun)</span><textarea class="ws-inp" id="ws3" oninput="upd()" placeholder="The change..."></textarea></div>
-  <div class="ws-row"><span class="ws-tag">understand</span> <span style="font-size:13px;color:var(--muted);">(write a question)</span><textarea class="ws-inp" id="ws4" oninput="upd()" placeholder="Do you understand...?"></textarea></div>
-  <div class="ws-row"><span class="ws-tag">soon</span> <span style="font-size:13px;color:var(--muted);">(write about the future)</span><textarea class="ws-inp" id="ws5" oninput="upd()" placeholder="..."></textarea></div>
-  <div class="ws-row"><span class="ws-tag">a lot of</span> <span style="font-size:13px;color:var(--muted);">(use an uncountable noun)</span><textarea class="ws-inp" id="ws6" oninput="upd()" placeholder="a lot of time / money / water..."></textarea></div>
-  <div class="ws-row"><span class="ws-tag">next week</span> <span style="font-size:13px;color:var(--muted);">(write about something real in your life)</span><textarea class="ws-inp" id="ws7" oninput="upd()" placeholder="..."></textarea></div>
-  <div class="ws-row"><span class="ws-tag">easy</span> <span style="font-size:13px;color:var(--muted);">(write a negative sentence)</span><textarea class="ws-inp" id="ws8" oninput="upd()" placeholder="It is not easy..."></textarea></div>
-  <div class="ws-row"><span class="ws-tag">brother</span> <span style="font-size:13px;color:var(--muted);">(describe someone's character)</span><textarea class="ws-inp" id="ws9" oninput="upd()" placeholder="My brother / Her brother..."></textarea></div>
+  <div class="ws-row"><span class="ws-tag">famous</span> <span style="font-size:13px;color:var(--muted);">(mention a real person or place)</span><textarea class="ws-inp" id="ws0" aria-label="Exercise 6, sentence 1" oninput="upd()" placeholder="..."></textarea></div>
+  <div class="ws-row"><span class="ws-tag">everyone</span> <span style="font-size:13px;color:var(--muted);">(write a negative sentence)</span><textarea class="ws-inp" id="ws1" aria-label="Exercise 6, sentence 2" oninput="upd()" placeholder="Not everyone..."></textarea></div>
+  <div class="ws-row"><span class="ws-tag">even</span> <span style="font-size:13px;color:var(--muted);">(show something surprising)</span><textarea class="ws-inp" id="ws2" aria-label="Exercise 6, sentence 3" oninput="upd()" placeholder="Even..."></textarea></div>
+  <div class="ws-row"><span class="ws-tag">change</span> <span style="font-size:13px;color:var(--muted);">(use it as a noun)</span><textarea class="ws-inp" id="ws3" aria-label="Exercise 6, sentence 4" oninput="upd()" placeholder="The change..."></textarea></div>
+  <div class="ws-row"><span class="ws-tag">understand</span> <span style="font-size:13px;color:var(--muted);">(write a question)</span><textarea class="ws-inp" id="ws4" aria-label="Exercise 6, sentence 5" oninput="upd()" placeholder="Do you understand...?"></textarea></div>
+  <div class="ws-row"><span class="ws-tag">soon</span> <span style="font-size:13px;color:var(--muted);">(write about the future)</span><textarea class="ws-inp" id="ws5" aria-label="Exercise 6, sentence 6" oninput="upd()" placeholder="..."></textarea></div>
+  <div class="ws-row"><span class="ws-tag">a lot of</span> <span style="font-size:13px;color:var(--muted);">(use an uncountable noun)</span><textarea class="ws-inp" id="ws6" aria-label="Exercise 6, sentence 7" oninput="upd()" placeholder="a lot of time / money / water..."></textarea></div>
+  <div class="ws-row"><span class="ws-tag">next week</span> <span style="font-size:13px;color:var(--muted);">(write about something real in your life)</span><textarea class="ws-inp" id="ws7" aria-label="Exercise 6, sentence 8" oninput="upd()" placeholder="..."></textarea></div>
+  <div class="ws-row"><span class="ws-tag">easy</span> <span style="font-size:13px;color:var(--muted);">(write a negative sentence)</span><textarea class="ws-inp" id="ws8" aria-label="Exercise 6, sentence 9" oninput="upd()" placeholder="It is not easy..."></textarea></div>
+  <div class="ws-row"><span class="ws-tag">brother</span> <span style="font-size:13px;color:var(--muted);">(describe someone's character)</span><textarea class="ws-inp" id="ws9" aria-label="Exercise 6, sentence 10" oninput="upd()" placeholder="My brother / Her brother..."></textarea></div>
 </div>
 
 <!-- EX 7: READING -->
@@ -413,7 +415,7 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
     <p>Noa is not sure about that. But she decides to do one thing: she will find something she loves — something that is only hers — before next week. Something that has nothing to do with her famous brother.</p>
   </div>
 
-  <p style="font-weight:700;color:var(--navy);font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Part A – Circle the correct answer (10 pts)</p>
+  <p style="font-weight:700;color:var(--navy);font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Part A – Choose the correct answer (10 pts)</p>
 
   <div class="mc-q"><strong>1.</strong> Why is life "not always easy" for Noa?</div>
   <div class="mc-opts"><label class="mc-opt"><input type="radio" name="r0" value="0" onchange="upd()"> a. She does not like her brother.</label><label class="mc-opt"><input type="radio" name="r0" value="1" onchange="upd()"> b. People always connect her to Avi, not to herself.</label><label class="mc-opt"><input type="radio" name="r0" value="2" onchange="upd()"> c. She is moving to Tel Aviv.</label></div>
@@ -432,17 +434,17 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
 
   <p style="font-weight:700;color:var(--navy);font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Part B – Answer in full sentences (10 pts)</p>
 
-  <div class="rq-row"><div class="rq-q">1. In your own words: why does Noa feel she has "no identity of her own"?</div><textarea class="rq-inp" id="rq0" oninput="upd()" placeholder="Noa feels..."></textarea></div>
-  <div class="rq-row"><div class="rq-q">2. Find THREE words from the unit word list in the story. Write each word and the sentence it appears in.</div><textarea class="rq-inp" id="rq1" oninput="upd()" placeholder="Word 1: ... → Sentence: ..." style="min-height:90px;"></textarea></div>
-  <div class="rq-row"><div class="rq-q">3. Do you think Noa's feelings are understandable? Why or why not? Write at least 3 sentences.</div><textarea class="rq-inp" id="rq2" oninput="upd()" placeholder="I think..." style="min-height:80px;"></textarea></div>
-  <div class="rq-row"><div class="rq-q">4. What do you think Noa will choose to do? Use your imagination and write 2–3 sentences.</div><textarea class="rq-inp" id="rq3" oninput="upd()" placeholder="I think Noa will..." style="min-height:80px;"></textarea></div>
-  <div class="rq-row"><div class="rq-q">5. The story uses the word "change" twice. Find both uses and explain how the meaning is the same or different.</div><textarea class="rq-inp" id="rq4" oninput="upd()" placeholder="First use: ... Second use: ..." style="min-height:80px;"></textarea></div>
+  <div class="rq-row"><div class="rq-q">1. In your own words: why does Noa feel she has "no identity of her own"?</div><textarea class="rq-inp" id="rq0" aria-label="Exercise 7 part B, question 1" oninput="upd()" placeholder="Noa feels..."></textarea></div>
+  <div class="rq-row"><div class="rq-q">2. Find THREE words from the unit word list in the story. Write each word and the sentence it appears in.</div><textarea class="rq-inp" id="rq1" aria-label="Exercise 7 part B, question 2" oninput="upd()" placeholder="Word 1: ... → Sentence: ..." style="min-height:90px;"></textarea></div>
+  <div class="rq-row"><div class="rq-q">3. Do you think Noa's feelings are understandable? Why or why not? Write at least 3 sentences.</div><textarea class="rq-inp" id="rq2" aria-label="Exercise 7 part B, question 3" oninput="upd()" placeholder="I think..." style="min-height:80px;"></textarea></div>
+  <div class="rq-row"><div class="rq-q">4. What do you think Noa will choose to do? Use your imagination and write 2–3 sentences.</div><textarea class="rq-inp" id="rq3" aria-label="Exercise 7 part B, question 4" oninput="upd()" placeholder="I think Noa will..." style="min-height:80px;"></textarea></div>
+  <div class="rq-row"><div class="rq-q">5. The story uses the word "change" twice. Find both uses and explain how the meaning is the same or different.</div><textarea class="rq-inp" id="rq4" aria-label="Exercise 7 part B, question 5" oninput="upd()" placeholder="First use: ... Second use: ..." style="min-height:80px;"></textarea></div>
 </div>
 
 <!-- Score -->
 <div class="score-sum" id="score-sum">
   <div class="big-score" id="final-num">0</div>
-  <div class="score-lbl">out of 100 points</div>
+  <div class="score-lbl" id="score-lbl"></div>
   <div class="sbars" id="sbars"></div>
 </div>
 
@@ -451,7 +453,7 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
   <h2>Submit &amp; Share</h2>
   <p>Done? Check your answers or send to your teacher.</p>
   <div class="email-row">
-    <input class="email-inp" id="eto" type="email" placeholder="Teacher's email" autocomplete="email">
+    <input class="email-inp" id="eto" aria-label="Teacher's email" type="email" placeholder="Teacher's email" autocomplete="email">
     <button class="btn btn-sec" style="width:auto;padding:12px 18px" id="btn-addemail">+ Add</button>
   </div>
   <div id="etags"></div>
@@ -464,7 +466,7 @@ input[type="text"],input[type="email"],input[type="date"],textarea,select{font-f
 </div>
 
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 // ── Answers ──────────────────────────────────────────────────────────
@@ -484,90 +486,181 @@ const cAns=[1,2,0,2,1,1,1,1,2,0];
 const fAns=["a lot of","brother","change","easy","even","everyone","famous","next week","soon","understand"];
 const tfAns=[true,false,true,false,true,true,false,true,true,false];
 const rAns=[1,1,1,2,1];
+const fAlt={0:["lots of"]}; // other accepted answers, by question index
 const tfState={};
 const emails=[];
+const AUTO_MAX=50, OPEN_MAX=50, STORE='unit1-advanced-workbook';
+const openIds=[0,1,2,3,4].map(i=>'ctx'+i).concat([...Array(10).keys()].map(i=>'ws'+i),[0,1,2,3,4].map(i=>'rq'+i));
 
-function selTF(i,val){
-  tfState[i]=val;
-  document.getElementById('tf'+i+'t').className='tf-btn'+(val===true?' sel-t':'');
-  document.getElementById('tf'+i+'f').className='tf-btn'+(val===false?' sel-f':'');
-  upd();
-}
 function g(id){return document.getElementById(id);}
-function val(id){return(g(id)?.value||'').trim().toLowerCase().replace(/['']/g,"'");}
+function norm(v){return v.toLowerCase().replace(/\s+/g,' ').replace(/^[\s.,!?;:]+|[\s.,!?;:]+$/g,'');}
+function fillOk(i){const v=norm(g('f'+i).value);return v===fAns[i]||(fAlt[i]||[]).includes(v);}
+function picked(name){const s=document.querySelector('input[name="'+name+'"]:checked');return s?+s.value:null;}
 
-function calcScore(){
-  let t=0,b={};
-  let s1=0; mAns.forEach((a,i)=>{if(g('m'+i)?.value===a)s1++;}); b.ex1=s1; t+=s1;
-  let s2=0; cAns.forEach((a,i)=>{const s=document.querySelector('input[name="mc'+i+'"]:checked');if(s&&+s.value===a)s2++;}); b.ex2=s2; t+=s2;
-  let s3=0; fAns.forEach((a,i)=>{if(val('f'+i)===a)s3++;}); b.ex3=s3; t+=s3;
-  let s4=0; tfAns.forEach((a,i)=>{if(tfState[i]===a)s4++;}); b.ex4=s4; t+=s4;
-  // Ex5 context – count non-empty (open)
-  let s5=0; for(let i=0;i<5;i++){const v=(g('ctx'+i)?.value||g('ctx'+i)?.value||'');if(v&&v.trim().length>3)s5+=2;} b.ex5=Math.min(s5,10); t+=b.ex5;
-  // Ex6 write – count non-empty
-  let s6=0; for(let i=0;i<10;i++){if((g('ws'+i)?.value||'').trim().length>5)s6++;} b.ex6=s6; t+=s6;
-  // Ex7 reading MC
-  let s7mc=0; rAns.forEach((a,i)=>{const s=document.querySelector('input[name="r'+i+'"]:checked');if(s&&+s.value===a)s7mc++;});
-  b.ex7mc=s7mc*2; t+=b.ex7mc;
-  // Ex7 open
-  let s7q=0; for(let i=0;i<5;i++){if((g('rq'+i)?.value||'').trim().length>5)s7q+=2;} b.ex7q=Math.min(s7q,10); t+=b.ex7q;
-  return{total:Math.min(t,100),b};
+function setTF(i,v){
+  tfState[i]=v;
+  [['t',true],['f',false]].forEach(([k,b])=>{
+    const el=g('tf'+i+k);
+    el.className='tf-btn'+(v===b?' sel-'+k:'');
+    el.setAttribute('aria-pressed',v===b);
+  });
 }
 
+// Only closed questions are scored here. Open answers are graded by the teacher.
+function calcScore(){
+  const b={
+    ex1:mAns.filter((a,i)=>g('m'+i).value===a).length,
+    ex2:cAns.filter((a,i)=>picked('mc'+i)===a).length,
+    ex3:fAns.filter((a,i)=>fillOk(i)).length,
+    ex4:tfAns.filter((a,i)=>tfState[i]===a).length,
+    ex7mc:rAns.filter((a,i)=>picked('r'+i)===a).length*2
+  };
+  return{total:b.ex1+b.ex2+b.ex3+b.ex4+b.ex7mc,b,open:openIds.filter(id=>g(id).value.trim()).length};
+}
+function answered(){
+  return mAns.filter((a,i)=>g('m'+i).value).length+cAns.filter((a,i)=>picked('mc'+i)!==null).length
+    +fAns.filter((a,i)=>g('f'+i).value.trim()).length+Object.keys(tfState).length
+    +rAns.filter((a,i)=>picked('r'+i)!==null).length+calcScore().open;
+}
+
+function clearMarks(){
+  document.querySelectorAll('.ok,.bad').forEach(el=>el.classList.remove('ok','bad'));
+  g('score-sum').classList.remove('show');
+}
 function upd(){
-  g('live-score').textContent='Score: '+calcScore().total+' / 100';
+  clearMarks();
+  g('live-score').textContent='Answered: '+answered()+' / 65';
+  save();
 }
 
 function checkAll(){
-  const{total,b}=calcScore();
-  mAns.forEach((a,i)=>{const el=g('m'+i);if(!el||!el.value)return;el.className='match-select '+(el.value===a?'ok':'bad');});
-  fAns.forEach((a,i)=>{const el=g('f'+i);if(!el||!el.value)return;el.className='iblank '+(val('f'+i)===a?'ok':'bad');});
-  cAns.forEach((a,i)=>{document.querySelectorAll('input[name="mc'+i+'"]').forEach((inp,j)=>{const lbl=inp.closest('.mc-opt');if(j===a)lbl.style.background='#e6f9ee';else if(inp.checked)lbl.style.background='#fde8e8';});});
-  tfAns.forEach((a,i)=>{if(tfState[i]===undefined)return;const r=g('tf'+i);r.style.background=tfState[i]===a?'#e6f9ee':'#fde8e8';r.style.borderRadius='8px';});
-  rAns.forEach((a,i)=>{document.querySelectorAll('input[name="r'+i+'"]').forEach((inp,j)=>{const lbl=inp.closest('.mc-opt');if(j===a)lbl.style.background='#e6f9ee';else if(inp.checked)lbl.style.background='#fde8e8';});});
-  const sum=g('score-sum'); sum.classList.add('show');
+  const{total,b,open}=calcScore();
+  clearMarks();
+  const mark=(el,ok)=>el.classList.add(ok?'ok':'bad');
+  mAns.forEach((a,i)=>{const el=g('m'+i);if(el.value)mark(el,el.value===a);});
+  fAns.forEach((a,i)=>{const el=g('f'+i);if(el.value.trim())mark(el,fillOk(i));});
+  tfAns.forEach((a,i)=>{if(tfState[i]!==undefined)mark(g('tf'+i),tfState[i]===a);});
+  // Show the correct option only for questions the student has answered
+  const markMC=(name,a)=>{
+    const p=picked(name);if(p===null)return;
+    document.querySelectorAll('input[name="'+name+'"]').forEach(inp=>{
+      if(+inp.value===a)mark(inp.closest('.mc-opt'),true);else if(inp.checked)mark(inp.closest('.mc-opt'),false);
+    });
+  };
+  cAns.forEach((a,i)=>markMC('mc'+i,a));
+  rAns.forEach((a,i)=>markMC('r'+i,a));
+  const sum=g('score-sum');sum.classList.add('show');
   g('final-num').textContent=total;
-  const labels=['Ex1 Match','Ex2 MC','Ex3 Fill','Ex4 T/F','Ex5 Context','Ex6 Write','Ex7 Reading MC','Ex7 Reading Q'];
-  const maxes=[10,10,10,10,10,10,10,10];
-  const vals=[b.ex1,b.ex2,b.ex3,b.ex4,b.ex5,b.ex6,b.ex7mc,b.ex7q];
-  g('sbars').innerHTML=vals.map((v,i)=>`<div><div class="sb-lbl">${labels[i]}: ${v}/${maxes[i]}</div><div class="sb-track"><div class="sb-fill" style="width:${v/maxes[i]*100}%"></div></div></div>`).join('');
+  g('score-lbl').textContent=`out of ${AUTO_MAX} auto-checked points. Your teacher will grade the open answers (${open} of ${openIds.length} written, ${OPEN_MAX} points).`;
+  const rows=[['Ex1 Match',b.ex1],['Ex2 Best Word',b.ex2],['Ex3 Fill',b.ex3],['Ex4 True/False',b.ex4],['Ex7 Reading – Part A',b.ex7mc]];
+  g('sbars').innerHTML=rows.map(([l,v])=>`<div><div class="sb-lbl">${l}: ${v}/10</div><div class="sb-track"><div class="sb-fill" style="width:${v*10}%"></div></div></div>`).join('');
+  g('live-score').textContent=`Auto-checked: ${total} / ${AUTO_MAX}`;
   sum.scrollIntoView({behavior:'smooth',block:'start'});
-  toast('✓ Score: '+total+'/100');
+  toast(`✓ Auto-checked score: ${total}/${AUTO_MAX}`);
 }
 
+function renderEmails(){
+  const box=g('etags');box.textContent='';
+  emails.forEach(e=>{
+    const tag=document.createElement('span'),x=document.createElement('button');
+    tag.className='etag';tag.textContent=e;
+    x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove '+e);
+    x.addEventListener('click',()=>{emails.splice(emails.indexOf(e),1);renderEmails();});
+    tag.appendChild(x);box.appendChild(tag);
+  });
+}
 function addEmail(){
   const inp=g('eto'),v=inp.value.trim();
-  if(!v||!v.includes('@')){toast('Enter a valid email');return;}
-  if(emails.includes(v)){toast('Already added');return;}
-  emails.push(v);inp.value='';
-  g('etags').innerHTML=emails.map(e=>`<span class="etag">${e}<button onclick="removeEmail('${e}')">×</button></span>`).join('');
+  if(!/^[^\s@,?&]+@[^\s@,?&]+\.[^\s@,?&]+$/.test(v)){toast('Enter a valid email');return false;}
+  if(!emails.includes(v)){emails.push(v);renderEmails();}
+  inp.value='';return true;
 }
-function removeEmail(e){emails.splice(emails.indexOf(e),1);g('etags').innerHTML=emails.map(e=>`<span class="etag">${e}<button onclick="removeEmail('${e}')">×</button></span>`).join('');}
 
+function buildReport(){
+  const{total,b}=calcScore(),v=id=>g(id).value.trim()||'(blank)';
+  const mc=(name)=>{const s=document.querySelector('input[name="'+name+'"]:checked');return s?s.closest('label').textContent.trim():'(blank)';};
+  const m=ok=>ok?' [correct]':' [wrong]';
+  const L=['Unit 1 Advanced Workbook','Name: '+v('sname'),'Class: '+v('sclass'),'Date: '+v('sdate'),
+    `Auto-checked score: ${total}/${AUTO_MAX}`,`Open answers: for the teacher to grade (${OPEN_MAX} points)`];
+  const sec=(t,rows)=>{L.push('',t);rows.forEach((x,i)=>L.push(`${i+1}. ${x}`));};
+  const words=[...document.querySelectorAll('.match-word')].map(e=>e.textContent);
+  sec(`Exercise 1 (${b.ex1}/10)`,mAns.map((a,i)=>words[i]+': '+v('m'+i)+m(g('m'+i).value===a)));
+  sec(`Exercise 2 (${b.ex2}/10)`,cAns.map((a,i)=>mc('mc'+i)+m(picked('mc'+i)===a)));
+  sec(`Exercise 3 (${b.ex3}/10)`,fAns.map((a,i)=>v('f'+i)+m(fillOk(i))));
+  sec(`Exercise 4 (${b.ex4}/10)`,tfAns.map((a,i)=>(tfState[i]===undefined?'(blank)':tfState[i]?'True':'False')+m(tfState[i]===a)));
+  sec('Exercise 5 (open, 20 points)',[0,1,2,3,4].map(i=>v('ctx'+i)));
+  const tags=[...document.querySelectorAll('.ws-tag')].map(e=>e.textContent);
+  sec('Exercise 6 (open, 20 points)',tags.map((t,i)=>t+': '+v('ws'+i)));
+  sec(`Exercise 7, Part A (${b.ex7mc}/10)`,rAns.map((a,i)=>mc('r'+i)+m(picked('r'+i)===a)));
+  sec('Exercise 7, Part B (open, 10 points)',[0,1,2,3,4].map(i=>v('rq'+i)));
+  return L.join('\n');
+}
+function copyText(text){
+  const t=document.createElement('textarea');
+  t.value=text;t.style.cssText='position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(t);t.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  t.remove();return ok;
+}
+function openMail(url){window.location.href=url;}
 function sendEmail(){
-  const name=g('sname').value||'Student',cls=g('sclass').value||'';
-  const{total}=calcScore();
-  let body=`Unit 1 Advanced Workbook\nName: ${name}${cls?' | Class: '+cls:''}\nScore: ${total}/100\n\n`;
-  fAns.forEach((_,i)=>{body+=`Fill ${i+1}: ${g('f'+i)?.value||'(blank)'}\n`;});
-  const subj=encodeURIComponent(`Unit 1 Advanced – ${name}${cls?' ('+cls+')':''} – ${total}/100`);
-  window.location.href=`mailto:${emails.join(',')}?subject=${subj}&body=${encodeURIComponent(body)}`;
-  toast('✉ Opening email...');
+  if(g('eto').value.trim()&&!addEmail())return;
+  if(!emails.length){toast("Add your teacher's email first");g('eto').focus();return;}
+  if(!g('sname').value.trim()){toast('Write your name first');g('sname').focus();return;}
+  const cls=g('sclass').value.trim(),report=buildReport();
+  const subj=`Unit 1 Advanced – ${g('sname').value.trim()}${cls?' ('+cls+')':''}`;
+  const link=body=>`mailto:${emails.map(encodeURIComponent).join(',').replace(/%40/g,'@')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body.replace(/\n/g,'\r\n'))}`;
+  let url=link(report);
+  // Many mail apps cut off links longer than about 2,000 characters
+  if(url.length>1900&&copyText(report)){
+    url=link('(Paste your answers here: they are already copied. Press Ctrl+V, or long-press and choose Paste.)\n');
+    toast('Answers copied. Paste them into the email!',8000);
+  }else toast('✉ Opening email...');
+  openMail(url);
 }
 
-function toast(msg){const t=g('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+let toastTimer;
+function toast(msg,ms){const t=g('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),ms||3000);}
+
+// ── Saving on this device ─────────────────────────────────────────────
+const saveIds=['sname','sclass','sdate'].concat(mAns.map((a,i)=>'m'+i),fAns.map((a,i)=>'f'+i),openIds);
+const radioNames=cAns.map((a,i)=>'mc'+i).concat(rAns.map((a,i)=>'r'+i));
+function save(){
+  const d={v:{},r:{},tf:tfState};
+  saveIds.forEach(id=>{d.v[id]=g(id).value;});
+  radioNames.forEach(n=>{const p=picked(n);if(p!==null)d.r[n]=p;});
+  try{localStorage.setItem(STORE,JSON.stringify(d));}catch(e){}
+}
+function restore(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(STORE));}catch(e){}
+  if(!d)return;
+  saveIds.forEach(id=>{if(d.v&&d.v[id])g(id).value=d.v[id];});
+  radioNames.forEach(n=>{const el=d.r&&document.querySelector('input[name="'+n+'"][value="'+d.r[n]+'"]');if(el)el.checked=true;});
+  Object.keys(d.tf||{}).forEach(i=>{if(g('tf'+i))setTF(+i,d.tf[i]);});
+}
+function resetAll(){
+  if(!confirm('Reset all answers?'))return;
+  document.querySelectorAll('input[type="radio"]').forEach(el=>{el.checked=false;});
+  saveIds.filter(id=>!['sname','sclass','sdate'].includes(id)).forEach(id=>{g(id).value='';});
+  tfAns.forEach((a,i)=>{setTF(i,null);delete tfState[i];});
+  upd();window.scrollTo(0,0);
+}
 
 // ── Init ──────────────────────────────────────────────────────────────
-document.getElementById('sdate').valueAsDate=new Date();
-
-document.querySelectorAll('.tf-btn').forEach(function(btn){
-  btn.addEventListener('click',function(){selTF(parseInt(this.dataset.i),this.dataset.val==='true');});
-  btn.addEventListener('touchend',function(e){e.preventDefault();selTF(parseInt(this.dataset.i),this.dataset.val==='true');});
-});
-var bc=g('btn-check'); if(bc){bc.addEventListener('click',checkAll);bc.addEventListener('touchend',function(e){e.preventDefault();checkAll();});}
-var bs=g('btn-send'); if(bs){bs.addEventListener('click',sendEmail);bs.addEventListener('touchend',function(e){e.preventDefault();sendEmail();});}
-var br=g('btn-reset'); if(br){br.addEventListener('click',function(){if(confirm('Reset all answers?'))location.reload();});br.addEventListener('touchend',function(e){e.preventDefault();if(confirm('Reset all answers?'))location.reload();});}
-var bp=g('btn-print'); if(bp){bp.addEventListener('click',function(){window.print();});}
-var ba=g('btn-addemail'); if(ba){ba.addEventListener('click',addEmail);ba.addEventListener('touchend',function(e){e.preventDefault();addEmail();});}
+const now=new Date();
+g('sdate').value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+restore();
+upd();
+['sname','sclass','sdate'].forEach(id=>g(id).addEventListener('input',save));
+document.querySelectorAll('.tf-btn').forEach(btn=>btn.addEventListener('click',()=>{setTF(+btn.dataset.i,btn.dataset.val==='true');upd();}));
+g('btn-check').addEventListener('click',checkAll);
+g('btn-send').addEventListener('click',sendEmail);
+g('btn-reset').addEventListener('click',resetAll);
+g('btn-print').addEventListener('click',()=>window.print());
+g('btn-addemail').addEventListener('click',addEmail);
+// Grow text boxes so long answers are not cut off on paper
+window.addEventListener('beforeprint',()=>document.querySelectorAll('textarea').forEach(t=>{t.dataset.h=t.style.height;t.style.height='auto';t.style.height=(t.scrollHeight+30)+'px';}));
+window.addEventListener('afterprint',()=>document.querySelectorAll('textarea').forEach(t=>{t.style.height=t.dataset.h||'';}));
 </script>
 </body>
 </html>
